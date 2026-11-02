@@ -1,6 +1,6 @@
 // Project descriptions and hardware assignments supplied by Shannon Duncan.
 // These records describe work in progress, not reservations or live utilization.
-export const projectsUpdated = "October 15, 2026";
+export const projectsUpdated = "November 2, 2026";
 
 export const projectGroups = [
   { id: "oss", name: "Open source software", label: "OSS" },
@@ -27,42 +27,43 @@ export type LabProject = {
 
 export const labProjects: LabProject[] = [
   {
-    id: "magnesium", group: "oss", name: "Magnesium", stage: "In development",
-    featured: "One place to run and watch every coding agent, across every machine.",
-    description: "One place to run and watch coding agents across a small fleet of machines: a web app for desktop and phone, backed by a server on each machine that runs agents. Every approval, question and failure lands in one feed, answered in place. It starts from T3 Code. The first goal is done: Claude Code and Codex threads with supervised approvals, where pairing is the only sign-in.",
-    resources: ["Agent machines across the Lab"],
-    link: { label: "Explore Magnesium on GitHub", url: "https://github.com/iammrduncan/magnesium" },
-  },
-  {
-    id: "thermite", group: "research", name: "Thermite", stage: "In development",
-    featured: "Many research campaigns at once. Agents propose; code they can't touch judges.",
-    description: "An autoresearch harness that runs many research campaigns at once across the Lab's GPUs. Agents propose changes; code they can't touch measures, judges and keeps the best. It runs three kinds of campaign: climbing a metric under guard rails, working toward goals until they are met or shown impossible, and researching a topic for a set time. One dashboard shows and steers all of it.",
+    id: "thermite", group: "research", name: "Thermite", stage: "v0.1.1 nearly ready",
+    featured: "Put AI agents to work on your code. A judge they can't touch keeps only what's proven.",
+    description: "Open-source autoresearch: AI agents run experiments in a loop, for hours or days, on your own machines. You set the goal: a faster program, a list of checks to pass, or a question to answer. Agents only propose. A separate judge, which they can neither read nor change, builds each attempt, measures it against the best version so far on the same hardware, and keeps only what it confirms. One dashboard, with a REST API and MCP, shows and steers every campaign on every machine.",
     resources: ["GPU server lanes", "Kubernetes work cluster"],
-    target: "Its first planned campaign builds P100 engine support for the PN3 format. v1 runs locally; the Lab deployment is next.",
+    target: "v0.1.0, the first public release, came out on October 26, 2026. v0.1.1 is nearly ready.",
     link: { label: "Explore Thermite on GitHub", url: "https://github.com/iammrduncan/thermite" },
+    links: [{ label: "Visit usethermite.com", url: "https://usethermite.com/" }],
   },
   {
-    id: "p100-engine", group: "gpu", name: "P100 engine", stage: "Active research",
-    description: "Custom kernels that run Qwen3.8-27B, a modern 27-billion-parameter model, on one Tesla P100, an affordable data-centre GPU from 2016. An autoresearch loop proposes and screens kernel changes; a fixed harness times every run.",
-    resources: ["Tesla P100", "DGX Spark pair for the research agents"],
-    target: "At least 31 tokens per second without speculation and 40–60 with it, at 32K and 65K context. These are targets, not results.",
+    id: "fxbot", group: "oss", name: "fxbot", stage: "v0.2.1 released",
+    featured: "Your bot, built and configured how you want it. Local first, with only the add-ons you choose.",
+    description: "A home for your own bots. One small server and a database run on your machine, and the browser is the app, on desktop and phone. Each bot gets its own look, instructions, model and tools, and talks to a local model server, an API key, or a ChatGPT, Grok or Vercel account. The core stays small: bots, their chats and their files. Skills and MCP servers are add-ons today; plugins that change the app itself, memories, and bots that message each other are next.",
+    resources: ["Runs on one machine of your own", "Used every day in the Lab"],
+    link: { label: "Explore fxbot on GitHub", url: "https://github.com/iammrduncan/fxbot" },
+    links: [{ label: "Visit fxbot.sh", url: "https://fxbot.sh/" }],
   },
   {
-    id: "p100-pn-quant", group: "gpu", name: "P100 PN3/PN4 quantization", stage: "Active research",
-    description: "Quantization formats built for the P100: PN3 and PN4, made from Qwen3.8-27B's original weights. Each one is checked against a full-precision baseline on KL divergence, perplexity, top-1 and top-5 token match, signal-to-noise, error, outlier activations and structured-output pass rate, so smaller never quietly means worse.",
-    resources: ["DGX Spark", "Tesla P100"],
+    id: "tensorless", group: "gpu", name: "tensorless", stage: "v0.1.0 released",
+    featured: "A custom engine and quantization that make a ~$100 GPU from 2016 run a modern 27B model.",
+    description: "Custom inference for the Tesla P100, a 16 GB data-centre GPU from 2016 that sells for about $100. One command pulls a model tuned for the card and the exact engine it was tuned with, checks both, and starts an OpenAI-compatible server. The first release runs Qwen3.8-27B in PN3, the Lab's own 3-bit format for the P100, at 30 tokens per second, measured on a real P100. It grew out of the Lab's P100 engine and PN3/PN4 quantization research, and Thermite campaigns put PN3 into the engine and made it fast.",
+    resources: ["Tesla P100 16 GB", "Thermite's P100 research lanes", "DGX Spark for quantization"],
+    target: "The original goal still stands: at least 31 tokens per second without speculation and 40–60 with it, at 32K and 65K context. PN3's long-context speeds are not measured yet.",
+    link: { label: "Explore tensorless on GitHub", url: "https://github.com/iammrduncan/tensorless" },
+    links: [{ label: "Visit tensorless.dev", url: "https://tensorless.dev/" }],
+  },
+  {
+    id: "sma", group: "gpu", name: "Small Model Arena", stage: "In development",
+    featured: "Small models, measured the way people really run them. Every quant against its full-precision original.",
+    description: "A benchmark launcher for small models. Give it one Hugging Face checkpoint in the quantization you name; it picks the engine people would really use, plans memory, serves the model and measures it: determinism, perplexity and drift from a full-precision reference, quality suites, GPU kernel writing and deep-research tasks, then speed, while it logs the GPU's clocks, power and temperature. Every run is a resumable record of what someone gets running that model that way.",
+    resources: ["DGX Spark", "4 × V100 in the GPU server", "Lab machines for grading and code tasks"],
+    link: { label: "Explore Small Model Arena on GitHub", url: "https://github.com/iammrduncan/sma" },
   },
   {
     id: "gpu-bench", group: "gpu", name: "Practical Small Model Usage", stage: "Active research",
     description: "Getting useful, high-quality results from small models on memory-constrained systems. The research also explores mixtures of models and swarms of task-specific 500M-parameter models.",
     resources: ["DGX Spark", "GPU bench"],
     target: "Run 2B–30B-parameter models well on systems with 16 GB of memory or less. These are research goals, not published benchmarks.",
-  },
-  {
-    id: "agent-blade", group: "hardware", name: "Agent Blade", stage: "Prototype testing",
-    description: "A clusterable board for swarms of agents. Autonomous agents and very small local models have run on ESP32 prototypes, with battery-powered operation intended to continue through internet or power outages. Current experiments include small SoCs, low-power GPUs mounted behind the blades, and older Android phones with 2–4 GB RAM as inference accelerators.",
-    resources: ["Microbench", "First prototype: 6 × ESP32-S3 + 3 × ESP32-P4 on one PCB"],
-    target: "Under $100 per blade board and under 200 W, preferably 30–100 W. Cost and power are design targets, not measured results.",
   },
   {
     id: "fpga-inference", group: "hardware", name: "FPGA model inference", stage: "Exploratory research",
@@ -80,12 +81,35 @@ export const labProjects: LabProject[] = [
     id: "learning-hub", group: "books", name: "Learning Hub", stage: "Live, growing",
     description: "Free books and short animated lessons at hackersintheloop.org/learn. It starts with From Models to Custom Silicon, a six-book series that goes from how modern AI models work to building hardware for them. Every chapter can be read on the web, downloaded as a PDF, or watched as short videos with Dabble the duck and Flit the moth.",
     resources: ["Lab experiments as real examples", "Writing, voice and animation pipeline"],
-    target: "Book I, How Modern AI Models Work, has 2 of its 23 chapters published.",
+    target: "Book I, How Modern AI Models Work, has 3 of its 23 chapters published.",
     link: { label: "Visit the Learning Hub", url: "/learn/" },
   },
 ];
 
 export const completedProjects: LabProject[] = [
+  {
+    id: "magnesium", group: "oss", name: "Magnesium", stage: "Retired",
+    description: "One place to run and watch coding agents across a small fleet of machines: a web app for desktop and phone, backed by a server on each machine that ran agents. It reached its first goal, Claude Code and Codex threads with supervised approvals, then grew too big and unwieldy and was retired in October 2026. The work moved to fxbot, which starts small and grows only by add-ons.",
+    resources: ["Agent machines across the Lab"],
+    link: { label: "Explore Magnesium on GitHub (archived)", url: "https://github.com/iammrduncan/magnesium" },
+  },
+  {
+    id: "p100-engine", group: "gpu", name: "P100 engine", stage: "Became tensorless",
+    description: "Custom kernels to run Qwen3.8-27B, a modern 27-billion-parameter model, on one Tesla P100. The engine is now part of tensorless, which ships it with tuned models and a one-command launcher.",
+    resources: ["Tesla P100", "DGX Spark pair for the research agents"],
+    link: { label: "Explore tensorless on GitHub", url: "https://github.com/iammrduncan/tensorless" },
+  },
+  {
+    id: "p100-pn-quant", group: "gpu", name: "P100 PN3/PN4 quantization", stage: "Became tensorless",
+    description: "Quantization formats built for the P100, made from Qwen3.8-27B's original weights and checked against a full-precision baseline so smaller never quietly means worse. PN3 is now tensorless's first model.",
+    resources: ["DGX Spark", "Tesla P100"],
+    link: { label: "Explore tensorless on GitHub", url: "https://github.com/iammrduncan/tensorless" },
+  },
+  {
+    id: "agent-blade", group: "hardware", name: "Agent Blade", stage: "Retired",
+    description: "A clusterable board for swarms of agents. Autonomous agents and very small local models ran on ESP32 prototypes; the first prototype put 6 ESP32-S3 and 3 ESP32-P4 chips on one PCB. Later experiments tried small SoCs, low-power GPUs behind the blades, and older Android phones as inference accelerators. The project is retired.",
+    resources: ["Microbench", "First prototype: 6 × ESP32-S3 + 3 × ESP32-P4 on one PCB"],
+  },
   {
     id: "cluster-monitoring", group: "cluster", name: "Cluster monitoring & HUD", stage: "Completed",
     description: "Metrics, logs and dashboards for the whole Lab, with status screens on the rack.",

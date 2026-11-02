@@ -59,5 +59,15 @@ assert.doesNotMatch(completedProjects, /pod-pi repository \(private\)/);
 assert.match(completedProjects, /Ternary Bonsai 2 27B/);
 assert.doesNotMatch(completedProjects + projectIndex, /github\.com\/Hackers-in-the-Loop\/hack-lab/);
 const activeProjects = readFileSync("out/projects/active/index.html", "utf8");
-for (const featured of ["magnesium", "thermite"]) assert.match(activeProjects, new RegExp(`href="/projects/active#${featured}"`));
-console.log("SEO export checks passed: seven pages, social images, structured data, sitemap, robots, legacy exclusions, and project navigation.");
+for (const featured of ["thermite", "fxbot", "tensorless", "sma"]) {
+  assert.match(activeProjects, new RegExp(`href="/projects/active#${featured}"`));
+  assert.match(readFileSync("out/index.html", "utf8"), new RegExp(`href="/projects/active#${featured}"`));
+}
+for (const retired of ["magnesium", "agent-blade", "p100-engine", "p100-pn-quant"]) {
+  assert.doesNotMatch(activeProjects, new RegExp(`id="${retired}"`));
+  assert.match(completedProjects, new RegExp(`id="${retired}"`));
+}
+const lab = readFileSync("out/lab/index.html", "utf8");
+assert.doesNotMatch(lab, /hack-lab-inventory|id="costs"|Estimate monthly electricity/);
+for (const section of ["projects", "built", "hardware", "method", "support"]) assert.match(lab, new RegExp(`id="${section}"`));
+console.log("SEO export checks passed: seven pages, social images, structured data, sitemap, robots, legacy exclusions, project navigation, and the Lab page sections.");

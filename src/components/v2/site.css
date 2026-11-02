@@ -127,11 +127,6 @@
 .v2-journey-head { margin-bottom: 2rem; }
 .v2-journey-copy { margin-top: 1.5rem; max-width: 62ch; }
 .v2-journey-gallery { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1rem; margin-top: 2.5rem; }
-.v2-cost-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
-.v2-cost-total { font: 600 clamp(2.5rem,5vw,4.5rem)/1.1 var(--font-display); margin-block: .75rem; }
-.v2-costs h3 { margin-top: 2rem; }
-.v2-costs .power-estimate h3 { margin-top: 0; }
-.v2-costs .power-estimate { background: #fff; border: 1px solid var(--fog); }
 .v2-project-index { display: flex; flex-wrap: wrap; gap: 1rem 2rem; border-block: 1px solid var(--fog); padding-block: 1rem; margin-bottom: 2rem; }
 .v2-project-index a { padding-block: .4rem; text-decoration: underline; text-underline-offset: .25em; }
 .v2-project { display: grid; grid-template-columns: 1.15fr .85fr; gap: 4rem; padding-block: 2.5rem; border-bottom: 1px solid var(--fog); }
@@ -154,7 +149,7 @@
   .v2-nav { display: none; flex-basis: 100%; margin: 0; padding-block: .5rem 1rem; border-top: 1px solid var(--fog); }
   .v2-nav .v2-mobile-connect { display: block; flex-basis: 100%; font-weight: 600; color: var(--signal-deep); }
   .v2-nav.is-open { display: flex; gap: .25rem 1.5rem; flex-wrap: wrap; }
-  .v2-home-hero, .v2-lab-preview, .v2-split, .v2-founder, .v2-rules, .v2-lab-hero, .v2-cost-layout, .v2-project, .v2-support-contact { grid-template-columns: 1fr; gap: 2rem; }
+  .v2-home-hero, .v2-lab-preview, .v2-split, .v2-founder, .v2-rules, .v2-lab-hero, .v2-project, .v2-support-contact { grid-template-columns: 1fr; gap: 2rem; }
   .v2-access-inner { grid-template-columns: 1fr; gap: 1.25rem; }
   .v2-home-hero { padding-top: 2.5rem; }
   .v2-home-photo { justify-self: start; width: 100%; max-width: 430px; }
@@ -205,7 +200,7 @@
 .v2-project-external + .v2-project-external { margin-left: 1.25rem; }
 @media (max-width: 700px) { .v2-project-choices { grid-template-columns: 1fr; } }
 
-/* The Lab: research areas, how the research runs, the hardware at a glance */
+/* The Lab: the core projects it drives, how it is built, how the research runs */
 .v2-lab-hero h1 em { color: var(--signal-deep); font-style: normal; }
 .v2-research-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem 2rem; }
 .v2-research-grid article { border-top: 3px solid var(--signal); padding-top: 1.25rem; display: flex; flex-direction: column; }
@@ -234,6 +229,13 @@
 .v2-hardware-list strong { display: block; font: 650 1.05rem/1.35 var(--font-display); letter-spacing: -.01em; }
 .v2-hardware-list span { display: block; margin-top: .2rem; color: var(--graphite); font-size: .9375rem; line-height: 1.55; }
 .v2-hardware-list + .v2-actions { margin-top: 1.5rem; }
+.v2-lab-intro { margin: -1rem 0 2.5rem; max-width: 60ch; color: var(--graphite); }
+.v2-build-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3rem; }
+.v2-build-grid article { border-top: 1px solid var(--fog); padding-top: 1.25rem; }
+.v2-build-grid h3 { margin-bottom: .6rem; }
+.v2-build-grid p { color: var(--graphite); max-width: 56ch; }
+.v2-build-grid .v2-number { margin-bottom: 1rem; }
+.v2-lab-subhead { margin: clamp(3rem, 6vw, 4.5rem) 0 1.25rem; font-size: clamp(1.5rem, 2.5vw, 2rem); scroll-margin-top: 6rem; }
 @media (max-width: 980px) {
   .v2-research-grid { grid-template-columns: 1fr 1fr; }
   .v2-method-heading, .v2-hardware-list { grid-template-columns: 1fr; gap: 1.5rem; }
@@ -244,6 +246,7 @@
 }
 @media (max-width: 640px) {
   .v2-research-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .v2-build-grid { grid-template-columns: 1fr; gap: 1.5rem; }
   .v2-hardware-list > div { grid-template-columns: 1fr; gap: .25rem; }
 }
 /* Home: the Learning Hub */
@@ -253,6 +256,17 @@
 .v2-home-learn-card:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--signal); }
 .v2-home-learn-card img { display: block; width: 100%; height: auto; }
 @media (max-width: 860px) { .v2-home-learn { grid-template-columns: 1fr; gap: 2rem; } }
+/* Home: the core projects */
+.v2-home-projects { border-top: 1px solid var(--fog); }
+.v2-home-projects-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem 2rem; }
+.v2-home-projects-grid article { border-top: 3px solid var(--signal); padding-top: 1.25rem; display: flex; flex-direction: column; }
+.v2-home-projects-grid .v2-kicker { margin-bottom: .6rem; color: var(--signal-deep); }
+.v2-home-projects-grid h3 { font-size: clamp(1.5rem, 2.2vw, 1.85rem); margin-bottom: .6rem; }
+.v2-home-projects-grid p:not(.v2-kicker) { color: var(--graphite); }
+.v2-home-projects-grid .v2-actions { margin-top: auto; padding-top: 1.25rem; flex-direction: column; align-items: flex-start; gap: .6rem; }
+.v2-home-projects-grid + .v2-link { margin-top: 2rem; }
+@media (max-width: 1060px) { .v2-home-projects-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .v2-home-projects-grid { grid-template-columns: 1fr; gap: 2rem; } }
 /* Projects: the featured builds */
 .v2-featured { background: var(--carbon); color: var(--paper); }
 .v2-featured > .v2-wrap > .v2-kicker { color: var(--signal); }

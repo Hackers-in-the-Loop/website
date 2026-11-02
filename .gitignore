@@ -9,7 +9,9 @@ work/
 .env*
 !.env.example
 
-.inventory-output/
+# Build output and Cloudflare Wrangler's local state
+dist/
+.wrangler/
 
 # Local research and generated repository snapshots
 docs/rawness/

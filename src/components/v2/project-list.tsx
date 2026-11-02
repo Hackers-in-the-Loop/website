@@ -13,12 +13,12 @@ export function FeaturedProjects({ projects }: { projects: LabProject[] }) {
   if (!featured.length) return null;
   return <section className="v2-featured" aria-labelledby="featured-title"><div className="v2-wrap v2-section">
     <p className="v2-kicker">Featured / The main work right now</p>
-    <h2 id="featured-title">Two big builds.</h2>
+    <h2 id="featured-title">The big builds.</h2>
     <div className="v2-featured-grid">{featured.map(project => <article key={project.id}>
       <p className="v2-kicker">{project.stage}</p>
       <h3>{project.name}</h3>
       <p className="v2-featured-pitch">{project.featured}</p>
-      <div className="v2-actions"><a className="v2-button v2-button--light" href={`/projects/active#${project.id}`}>Read more →</a>{project.link && <a className="v2-link" href={project.link.url} target="_blank" rel="noreferrer">GitHub ↗</a>}</div>
+      <div className="v2-actions"><a className="v2-button v2-button--light" href={`/projects/active#${project.id}`}>Read more →</a>{project.link && <a className="v2-link" href={project.link.url} target="_blank" rel="noreferrer">GitHub ↗</a>}{project.links?.map(link => <a className="v2-link" href={link.url} target="_blank" rel="noreferrer" key={link.url}>{link.label.replace(/^Visit /, "")} ↗</a>)}</div>
     </article>)}</div>
   </div></section>;
 }

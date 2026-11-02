@@ -16,7 +16,7 @@ The repository contains one production site:
 
 - `/`: Community purpose and ways to participate.
 - `/why`: Shared purpose and the founder's own story.
-- `/lab`: What the Lab is for, the kinds of research it runs, its hardware, support, operating estimates, and the build journey.
+- `/lab`: The core projects the Lab drives, how it is built, how the research runs, support, and the build journey.
 - `/projects`: Directory of active and completed work; `/projects/active` and `/projects/completed` document leads and resources.
 - `/community`: Discord, contact links, and community rules.
 
@@ -27,12 +27,11 @@ Primary pages live under `src/app/(current)`. Shared design components and style
 ## Maintained content
 
 - `src/lib/site.ts`: Public Discord invite, application form, and contact links. The supplied Discord invite appears on the Community page and in the footer. “Join community” calls to action lead to `/community`. Footer social links are Discord and X; GitHub is linked from Projects.
-- `src/content/lab-projects.ts`: Project records and experimental resource configurations.
-- `src/content/v2/hardware.ts`: On-page hardware summary.
-- `src/content/lab-inventory.json`: Itemized inventory, costs, power group mappings, and references. Both the calculator and workbook use this registry.
-- `docs/LAB_INVENTORY.md`: How to update and regenerate the combined inventory workbook.
+- `src/content/lab-projects.ts`: Project records and experimental resource configurations. Records with a `featured` pitch are the core projects shown on the home page and at the top of the Projects pages.
+- `src/content/v2/lab-core.ts`: The Lab page's core projects and how the Lab is built.
+- `src/content/v2/hardware.ts`: The Lab's machines by job.
 
-The inventory and estimates describe documented equipment, not live capacity or guaranteed allocations. Compute access is arranged after review. Keep personal narrative in the founder section and Lab build journey.
+The site does not publish the Lab's inventory, costs or power estimates; they were removed on November 2, 2026 and remain in Git history. Describe the Lab at a showcase level: machines by job and how they fit together, never addresses, accounts, versions, access details or weaknesses. Hardware descriptions are not live capacity or guaranteed allocations. Compute access is arranged after review. Keep personal narrative in the founder section and Lab build journey.
 
 Set `NEXT_PUBLIC_SITE_URL` to the deployed origin for production metadata. Never put secrets in `NEXT_PUBLIC_*` values.
 
@@ -52,14 +51,14 @@ The former abbreviation and tagline have been retired. Previous brand exploratio
 
 - `src/app`: Current pages and compatibility redirects.
 - `src/components`: Shared layout, navigation, rules, and Lab components.
-- `src/content`: Maintained project, hardware, photo, inventory, and power data.
+- `src/content`: Maintained project, Lab, hardware, and photo content.
 - `public/brand`: Current website and Discord brand assets.
-- `public/lab`: Published Lab photos and downloadable inventory workbook.
-- `scripts`: Reproducible brand and inventory asset generators.
-- `docs`: Maintenance notes for the Lab inventory and Projects page.
+- `public/lab`: Published Lab photos and the embedded research figure.
+- `scripts`: Reproducible brand and figure generators, and the SEO export check.
+- `docs`: Maintenance notes for the Projects pages.
 
 Local research under `docs/rawness/` and generated `repomix-output.xml` snapshots are intentionally ignored. Keep private project source material outside the public repository.
 
 ## Verification
 
-Run `npm run typecheck`, `npm test`, and the production build. Review mobile navigation, responsive layouts, compute calculator, and the workbook download when editing those surfaces.
+Run `npm run typecheck`, `npm test`, and the production build. Review mobile navigation and responsive layouts when editing those surfaces.
