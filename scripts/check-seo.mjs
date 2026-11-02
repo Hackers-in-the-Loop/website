@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 // Inspect the exported HTML: social crawlers must not need JavaScript or a server.
-const routes = ["", "why", "lab", "projects", "projects/active", "projects/completed", "community"];
+// Canonicals and share cards must name the real domain, not a former host.
+const productionOrigin = "https://hackersintheloop.org";
+const routes =["", "why", "lab", "projects", "projects/active", "projects/completed", "community"];
 const titles = new Set();
 const descriptions = new Set();
 const urls = [];
@@ -21,6 +23,7 @@ for (const route of routes) {
   titles.add(title);
   descriptions.add(meta.get("description"));
   assert.ok(canonical, `Missing canonical on /${route}`);
+  assert.equal(new URL(canonical).origin, productionOrigin, `Canonical on /${route} must use ${productionOrigin}`);
   assert.equal(new URL(canonical).pathname, route ? `/${route}/` : "/");
   urls.push(canonical);
   assert.equal(meta.get("og:url"), canonical);

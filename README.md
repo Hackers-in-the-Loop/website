@@ -39,7 +39,7 @@ Set `NEXT_PUBLIC_SITE_URL` to the deployed origin for production metadata. Never
 
 Each current page has a unique title, description, canonical URL, and Open Graph / X preview metadata through `src/lib/metadata.ts`. The shared social image is `public/og.png`, featuring the completed Lab cluster. Metadata, `robots.txt`, and the five-page `sitemap.xml` are generated into `out/` at build time. Legacy routes remain excluded from indexing and the sitemap.
 
-When moving to Cloudflare Pages or a custom domain, set `NEXT_PUBLIC_SITE_URL` before building so canonicals, social image URLs, structured website data, and the sitemap use that origin. Run `npm run test:seo` after building to check the exported metadata and assets.
+The production origin is `https://hackersintheloop.org`, the default in `src/lib/site.ts`. Set `NEXT_PUBLIC_SITE_URL` only to override it, and before building, so canonicals, social image URLs, structured website data, and the sitemap use that origin. Run `npm run test:seo` after building to check the exported metadata and assets; it fails if canonicals name any other origin.
 
 ## Brand
 
