@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://hackersintheloop.org/learn/</loc></url>
+  <url><loc>https://hackersintheloop.org/learn/topics/how-an-ai-writes-a-reply/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://hackersintheloop.org/learn/topics/how-an-ai-writes-a-reply/notes.md</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://hackersintheloop.org/learn/topics/why-ai-replies-go-weird/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://hackersintheloop.org/learn/topics/why-ai-replies-go-weird/notes.md</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://hackersintheloop.org/learn/topics/how-ai-knows-what-words-mean/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://hackersintheloop.org/learn/topics/how-ai-knows-what-words-mean/notes.md</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://hackersintheloop.org/learn/topics/inside-an-ai-model/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://hackersintheloop.org/learn/topics/inside-an-ai-model/notes.md</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://hackersintheloop.org/learn/topics/how-the-kv-cache-works/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://hackersintheloop.org/learn/topics/how-the-kv-cache-works/notes.md</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://hackersintheloop.org/learn/topics/size-vs-accuracy/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://hackersintheloop.org/learn/topics/size-vs-accuracy/notes.md</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://hackersintheloop.org/learn/topics/bfloat16-vs-float16/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://hackersintheloop.org/learn/topics/bfloat16-vs-float16/notes.md</loc><lastmod>2026-11-29</lastmod></url>
+</urlset>

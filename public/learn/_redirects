@@ -1,0 +1,17 @@
+# Legacy Book I -> Topic-first URL redirects (301)
+/learn/books/how-modern-ai-models-work/ /learn/ 301
+/learn/books/how-modern-ai-models-work /learn/ 301
+/learn/books/how-modern-ai-models-work/01-what-a-model-actually-is/ /learn/topics/how-an-ai-writes-a-reply/ 301
+/learn/books/how-modern-ai-models-work/01-what-a-model-actually-is /learn/topics/how-an-ai-writes-a-reply/ 301
+/learn/books/how-modern-ai-models-work/02-tensors-weights-layers-and-state/ /learn/topics/inside-an-ai-model/ 301
+/learn/books/how-modern-ai-models-work/02-tensors-weights-layers-and-state /learn/topics/inside-an-ai-model/ 301
+/learn/books/how-modern-ai-models-work/03-linear-algebra-inside-a-model/ /learn/topics/how-ai-knows-what-words-mean/ 301
+/learn/books/how-modern-ai-models-work/03-linear-algebra-inside-a-model /learn/topics/how-ai-knows-what-words-mean/ 301
+/learn/books/how-modern-ai-models-work/04-how-model-numbers-are-represented/ /learn/topics/size-vs-accuracy/ 301
+/learn/books/how-modern-ai-models-work/04-how-model-numbers-are-represented /learn/topics/size-vs-accuracy/ 301
+/learn/topics/linear-algebra-inside-a-model/ /learn/topics/how-ai-knows-what-words-mean/ 301
+/learn/topics/linear-algebra-inside-a-model /learn/topics/how-ai-knows-what-words-mean/ 301
+/learn/topics/tensors-weights-and-state/ /learn/topics/inside-an-ai-model/ 301
+/learn/topics/tensors-weights-and-state /learn/topics/inside-an-ai-model/ 301
+/learn/topics/what-a-model-actually-is/ /learn/topics/how-an-ai-writes-a-reply/ 301
+/learn/topics/what-a-model-actually-is /learn/topics/how-an-ai-writes-a-reply/ 301

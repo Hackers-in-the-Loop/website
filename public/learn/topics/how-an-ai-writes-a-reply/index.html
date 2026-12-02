@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How an AI Writes a Reply · Hackers in the Loop · Learn</title>
+<meta name="description" content="An AI model never outputs an answer. A tokenizer turns your text into numbered pieces, the model assigns a raw score to every possible next piece, softmax turns score gaps into chances, and an outer program loops one piece at a time using a picking rule until it sees a stop token.">
+<link rel="canonical" href="https://hackersintheloop.org/learn/topics/how-an-ai-writes-a-reply/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How an AI Writes a Reply · Hackers in the Loop · Learn">
+<meta property="og:description" content="An AI model never outputs an answer. A tokenizer turns your text into numbered pieces, the model assigns a raw score to every possible next piece, softmax turns score gaps into chances, and an outer program loops one piece at a time using a picking rule until it sees a stop token.">
+<meta property="og:site_name" content="Hackers in the Loop · Learn">
+<meta name="twitter:title" content="How an AI Writes a Reply · Hackers in the Loop · Learn">
+<meta name="twitter:description" content="An AI model never outputs an answer. A tokenizer turns your text into numbered pieces, the model assigns a raw score to every possible next piece, softmax turns score gaps into chances, and an outer program loops one piece at a time using a picking rule until it sees a stop token.">
+<meta property="og:url" content="https://hackersintheloop.org/learn/topics/how-an-ai-writes-a-reply/">
+<meta property="og:image" content="https://hackersintheloop.org/learn/topics/how-an-ai-writes-a-reply/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How an AI Writes a Reply · Hackers in the Loop · Learn, from Hackers in the Loop">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://hackersintheloop.org/learn/topics/how-an-ai-writes-a-reply/og.png">
+<link rel="alternate" type="text/markdown" href="notes.md" title="Study notes (Markdown)">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["LearningResource","TechArticle"],"@id":"https://hackersintheloop.org/learn/topics/how-an-ai-writes-a-reply/#resource","name":"How an AI Writes a Reply","headline":"How an AI Writes a Reply","description":"An AI model never outputs an answer. A tokenizer turns your text into numbered pieces, the model assigns a raw score to every possible next piece, softmax turns score gaps into chances, and an outer program loops one piece at a time using a picking rule until it sees a stop token.","url":"https://hackersintheloop.org/learn/topics/how-an-ai-writes-a-reply/","inLanguage":"en","isAccessibleForFree":true,"educationalLevel":"Beginner to Intermediate","learningResourceType":"Video Lesson and Study Guide","author":{"@type":"Organization","name":"Hackers in the Loop","url":"https://hackersintheloop.org"},"publisher":{"@type":"Organization","name":"Hackers in the Loop","url":"https://hackersintheloop.org"},"keywords":["How AI Works","model","token","tokenizer","token id","start token","vocabulary","scores","softmax","probability","loop"],"teaches":["The model never sees words: a tokenizer cuts your text into reusable pieces called tokens (often including the leading space), swaps each piece for a whole-number ID, and adds a hidden start token.","One call to the model outputs 65,536 raw scores, not percentages and not text; calling the same model twice on the same laptop returns the exact same scores.","Softmax runs outside the model to turn the gaps between raw scores into positive chances that add up to 100 percent, even when some scores are negative.","A whole sentence takes a loop: the outer program picks one token, adds it to the input, and calls the model again until the model predicts the stop token (ID 7) and the outer program halts.","Different replies come from the picking rule outside the model: greedy picking repeats the top token, sampling draws at random by the chances, and temperature stretches or flattens score gaps without changing the ranking."],"dateModified":"2026-11-29","image":"https://hackersintheloop.org/learn/topics/how-an-ai-writes-a-reply/og.png"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Learn","item":"https://hackersintheloop.org/learn/"},{"@type":"ListItem","position":2,"name":"How AI Works","item":"https://hackersintheloop.org/learn/?collection=how-ai-works"},{"@type":"ListItem","position":3,"name":"How an AI Writes a Reply","item":"https://hackersintheloop.org/learn/topics/how-an-ai-writes-a-reply/"}]},{"@type":"ItemList","name":"How an AI Writes a Reply: Video Lessons","numberOfItems":2,"itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"VideoObject","name":"How an AI Writes a Reply","description":"An AI model never outputs an answer. A tokenizer turns your text into numbered pieces, the model assigns a raw score to every possible next piece, softmax turns score gaps into chances, and an outer program loops one piece at a time using a picking rule until it sees a stop token.","thumbnailUrl":"https://i.ytimg.com/vi/plLLBq09NQY/hqdefault.jpg","embedUrl":"https://www.youtube-nocookie.com/embed/plLLBq09NQY","contentUrl":"https://www.youtube.com/watch?v=plLLBq09NQY","uploadDate":"2026-11-29","duration":"PT8M35S","hasPart":[{"@type":"Clip","name":"Chances, not an answer","startOffset":0,"url":"https://www.youtube.com/watch?v=plLLBq09NQY&t=0s"},{"@type":"Clip","name":"Why AI doesn't read words","startOffset":72,"url":"https://www.youtube.com/watch?v=plLLBq09NQY&t=72s"},{"@type":"Clip","name":"From raw scores to chances","startOffset":163,"url":"https://www.youtube.com/watch?v=plLLBq09NQY&t=163s"},{"@type":"Clip","name":"One piece at a time (and who hits stop)","startOffset":283,"url":"https://www.youtube.com/watch?v=plLLBq09NQY&t=283s"},{"@type":"Clip","name":"Why the same model gives different replies","startOffset":369,"url":"https://www.youtube.com/watch?v=plLLBq09NQY&t=369s"}]}},{"@type":"ListItem","position":2,"item":{"@type":"VideoObject","name":"In code: The next-token loop, softmax, and temperature in Python","description":"Stable max-shifted softmax, temperature scaling, greedy versus seeded weighted sampling, and a stop-ID generation loop fit in under 50 lines of plain Python and map directly onto real PyTorch inference.","thumbnailUrl":"https://i.ytimg.com/vi/X3k9aeX1J5Y/hqdefault.jpg","embedUrl":"https://www.youtube-nocookie.com/embed/X3k9aeX1J5Y","contentUrl":"https://www.youtube.com/watch?v=X3k9aeX1J5Y","uploadDate":"2026-11-29","duration":"PT2M32S"}}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What actually happens between hitting Enter and seeing an AI's reply, and why does it give a different answer the second time?","acceptedAnswer":{"@type":"Answer","text":"An AI model never outputs an answer. A tokenizer turns your text into numbered pieces, the model assigns a raw score to every possible next piece, softmax turns score gaps into chances, and an outer program loops one piece at a time using a picking rule until it sees a stop token."}},{"@type":"Question","name":"What does \"model\" mean in an AI model?","acceptedAnswer":{"@type":"Answer","text":"A fixed calculation: token IDs go in, and one raw score for every possible next token comes out."}},{"@type":"Question","name":"What does \"token\" mean in an AI model?","acceptedAnswer":{"@type":"Answer","text":"A small piece of text, often a word or part of one, that the model reads and writes one at a time."}},{"@type":"Question","name":"What does \"tokenizer\" mean in an AI model?","acceptedAnswer":{"@type":"Answer","text":"The program that splits text into tokens and turns them into token IDs, and back again."}},{"@type":"Question","name":"What does \"token id\" mean in an AI model?","acceptedAnswer":{"@type":"Answer","text":"The whole number that stands for one token. The model only ever sees these numbers, never the text."}},{"@type":"Question","name":"What does \"start token\" mean in an AI model?","acceptedAnswer":{"@type":"Answer","text":"A hidden token, ID 1, placed before your text to mark the start of a sequence."}}]}]}</script>
+<meta name="theme-color" content="#f6f4ed">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+<link rel="stylesheet" href="/learn/assets/site-header.css">
+<script src="https://cdn.usefathom.com/script.js" data-site="URCZBLKK" defer=""></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="v2-header"><div class="v2-wrap v2-header-inner"><a class="v2-brand" aria-label="Hackers in the Loop home" href="/"><img src="/brand/hack-badge-static.svg" alt="HACK" width="52" height="52"/><span>Hackers<br/>in the Loop</span></a><button class="v2-menu-toggle" aria-expanded="false" aria-controls="v2-menu">Menu<span aria-hidden="true">+</span></button><nav class="v2-nav" id="v2-menu" aria-label="Primary navigation"><a href="/">Home</a><a href="/why">Why?</a><a href="/lab">Lab</a><a href="/projects">Projects</a><a href="/learn/" aria-current="page">Learn</a><a href="/community">Community</a><a class="v2-mobile-connect" href="/community">Join community →</a></nav><div class="v2-header-connect"><a class="v2-button v2-button--primary" href="/community">Join community →</a></div></div></header>
+<header class="bar"><div class="bar-in"><a class="home" href="https://hackersintheloop.org"><span aria-hidden="true">&larr;</span> Hackers in the Loop</a><a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true"></span>Hackers in the Loop · Learn</a><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../../index.html?collection=how-ai-works">How AI Works</a></li><li aria-current="page">How an AI Writes a Reply</li></ol></nav></div></header>
+<main id="main">
+<div class="topic-page topic-page-top">
+<header class="topic-head">
+<div class="topic-tags"><a class="tag-pill" href="../../index.html?collection=how-ai-works">How AI Works</a></div>
+<h1 class="ch-title">How an AI Writes a Reply</h1>
+<p class="topic-question">What actually happens between hitting Enter and seeing an AI&#x27;s reply, and why does it give a different answer the second time?</p>
+<p class="ch-meta"><span>9 min · + In Code</span> <span aria-hidden="true">&middot;</span> <span>Full written guide</span> <span aria-hidden="true">&middot;</span> <span>PDF available</span> <span aria-hidden="true">&middot;</span> <span>Updated <time datetime="2026-11-29">29 November 2026</time></span></p>
+<div class="ch-actions"><a class="btn" href="https://www.youtube.com/watch?v=plLLBq09NQY" rel="noopener"><span class="btn-icon" aria-hidden="true">&#9654;</span>Watch on YouTube</a><a class="btn btn-secondary" href="T-how-an-ai-writes-a-reply.pdf" download><span class="btn-icon" aria-hidden="true">&darr;</span>Download PDF</a><a class="btn btn-ghost" href="notes.md">Study notes (.md)</a></div>
+</header>
+</div>
+<nav class="lanes-switch" aria-label="Ways to learn this topic"><div class="lanes-in"><a href="#watch" data-lane-tab="watch" class="on" aria-current="true"><span class="lane-k">Watch</span><span class="lane-sub">9 min · + In Code</span></a><a href="#read" data-lane-tab="read"><span class="lane-k">Read</span><span class="lane-sub">Full guide &amp; code</span></a><p class="lanes-note">Watch the lessons and study notes first, or switch to Read for the full written guide.</p></div></nav>
+<div class="topic-page">
+<section class="lane lane-watch" id="watch" data-lane="watch" aria-label="Watch lessons"><div class="player-layout player-master" data-player="master" data-master-prefix="Chapter" data-master-yt="plLLBq09NQY" data-master-poster="poster.jpg" data-master-title="How an AI Writes a Reply" data-master-sub="5 chapters &amp;middot; 8:35" data-incode-yt="X3k9aeX1J5Y" data-incode-poster="in-code-poster.jpg" data-incode-title="In code: The next-token loop, softmax, and temperature in Python" data-incode-sub="1 chapter &amp;middot; 2:32"><div class="player-stage"><div class="track-switch" role="tablist" aria-label="Video tracks"><button type="button" class="track-tab on" role="tab" aria-selected="true" data-track-tab="master">Full Lesson <span class="track-tab-dur">8:35</span></button><button type="button" class="track-tab" role="tab" aria-selected="false" data-track-tab="in-code">In Code <span class="track-tab-dur">2:32</span></button></div><div class="stage-frame" data-stage-media><a class="yt stage-yt" href="https://www.youtube.com/watch?v=plLLBq09NQY" rel="noopener" data-yt="plLLBq09NQY" data-title="How an AI Writes a Reply" data-poster="poster.jpg"><img src="poster.jpg" alt="" loading="eager" width="480" height="360"><span class="yt-play yt-play-lg" aria-hidden="true"></span><span class="vh">Play the video: How an AI Writes a Reply</span></a></div><div class="stage-meta"><p class="stage-kicker"><span data-stage-label>Chapter &middot; 00:00</span> <span class="stage-dur" data-stage-dur>1:12</span> <span class="badge badge-incode" data-stage-incode hidden>In code</span></p><h2 class="stage-title" data-stage-title>Chances, not an answer</h2><p class="stage-summary" data-stage-summary>An AI model outputs chances across 65,536 next pieces rather than one answer, and four steps turn your prompt into a reply.</p><div class="stage-bar"><div class="stage-navs"><button type="button" class="stage-nav" data-chapter-prev disabled>&larr; Prev chapter</button><button type="button" class="stage-nav stage-next" data-chapter-next>Next chapter &rarr;</button></div><a class="stage-ext" data-stage-ext href="https://www.youtube.com/watch?v=plLLBq09NQY" rel="noopener">Open on YouTube &nearr;</a></div></div></div><aside class="playlist-rail chapter-rail" aria-label="Video chapters"><div class="rail-head"><p class="rail-k" data-rail-k>Chapters</p><p class="rail-sub" data-rail-sub>5 chapters &middot; 8:35</p></div><ol class="playlist-items" data-chapter-list="master"><li class="playlist-item active" id="t-how-an-ai-writes-a-reply-intro"><button type="button" class="playlist-btn chapter-rail-btn" aria-current="true" data-track="master" data-chapter-idx="0" data-seek="0.0" data-end="72.149" data-lesson-key="t-how-an-ai-writes-a-reply-intro" data-title="Chances, not an answer" data-summary="An AI model outputs chances across 65,536 next pieces rather than one answer, and four steps turn your prompt into a reply." data-label="00:00" data-duration="1:12"><span class="rail-num">00:00</span><span class="rail-title">Chances, not an answer</span><span class="rail-dur">1:12</span></button></li><li class="playlist-item" id="t-how-an-ai-writes-a-reply-tokens"><button type="button" class="playlist-btn chapter-rail-btn" data-track="master" data-chapter-idx="1" data-seek="72.149" data-end="163.335" data-lesson-key="t-how-an-ai-writes-a-reply-tokens" data-title="Why AI doesn&#x27;t read words" data-summary="The model cannot read text directly: a tokenizer cuts your prompt into reusable pieces with leading spaces attached, turns each piece into a whole-number ID, and places a hidden start token in front." data-label="01:12" data-duration="1:30"><span class="rail-num">01:12</span><span class="rail-title">Why AI doesn&#x27;t read words</span><span class="rail-dur">1:30</span></button></li><li class="playlist-item" id="t-how-an-ai-writes-a-reply-scores-to-chances"><button type="button" class="playlist-btn chapter-rail-btn" data-track="master" data-chapter-idx="2" data-seek="163.335" data-end="283.064" data-lesson-key="t-how-an-ai-writes-a-reply-scores-to-chances" data-title="From raw scores to chances" data-summary="One call to the model produces 65,536 fixed raw scores that can dip below zero, and softmax outside the model turns score gaps into positive chances totaling 100 percent." data-label="02:43" data-duration="1:58"><span class="rail-num">02:43</span><span class="rail-title">From raw scores to chances</span><span class="rail-dur">1:58</span></button></li><li class="playlist-item" id="t-how-an-ai-writes-a-reply-the-loop"><button type="button" class="playlist-btn chapter-rail-btn" data-track="master" data-chapter-idx="3" data-seek="283.064" data-end="369.833" data-lesson-key="t-how-an-ai-writes-a-reply-the-loop" data-title="One piece at a time (and who hits stop)" data-summary="A full reply comes from an outer loop that picks one token, adds it to the prompt, and calls the model again until the model predicts stop token ID 7 and the outer program halts." data-label="04:43" data-duration="1:25"><span class="rail-num">04:43</span><span class="rail-title">One piece at a time (and who hits stop)</span><span class="rail-dur">1:25</span></button></li><li class="playlist-item" id="t-how-an-ai-writes-a-reply-picking-and-temperature"><button type="button" class="playlist-btn chapter-rail-btn" data-track="master" data-chapter-idx="4" data-seek="369.833" data-end="515.077" data-lesson-key="t-how-an-ai-writes-a-reply-picking-and-temperature" data-title="Why the same model gives different replies" data-summary="Because the model&#x27;s scores stay fixed for the same input, variety comes from the outer picking rule: sampling draws at random by the chances, and temperature divides scores before softmax without changing the ranking." data-label="06:09" data-duration="2:24"><span class="rail-num">06:09</span><span class="rail-title">Why the same model gives different replies</span><span class="rail-dur">2:24</span></button></li></ol><ol class="playlist-items" data-chapter-list="in-code" hidden><li class="playlist-item active" id="t-how-an-ai-writes-a-reply-in-code-reply-loop"><button type="button" class="playlist-btn chapter-rail-btn" aria-current="true" data-track="in-code" data-chapter-idx="0" data-seek="0.0" data-end="152.384" data-lesson-key="t-how-an-ai-writes-a-reply-in-code-reply-loop" data-title="In code: The next-token loop, softmax, and temperature in Python" data-summary="Stable max-shifted softmax, temperature scaling, greedy versus seeded weighted sampling, and a stop-ID generation loop fit in under 50 lines of plain Python and map directly onto real PyTorch inference." data-label="00:00" data-duration="2:32"><span class="rail-num">00:00</span><span class="rail-title">In code: The next-token loop, softmax, and temperature in Python</span><span class="rail-dur">2:32</span></button></li></ol></aside></div><div class="watch-notes"><section class="aeo-card" aria-labelledby="core-q-h"><p class="aeo-k">Core question</p><h2 class="aeo-q" id="core-q-h">What actually happens between hitting Enter and seeing an AI&#x27;s reply, and why does it give a different answer the second time?</h2><p class="aeo-a">An AI model never outputs an answer. A tokenizer turns your text into numbered pieces, the model assigns a raw score to every possible next piece, softmax turns score gaps into chances, and an outer program loops one piece at a time using a picking rule until it sees a stop token.</p></section><section class="notes-block takeaways" aria-labelledby="takeaways-h"><h2 class="notes-h" id="takeaways-h">Key takeaways</h2><ol class="takeaway-list"><li>The model never sees words: a tokenizer cuts your text into reusable pieces called tokens (often including the leading space), swaps each piece for a whole-number ID, and adds a hidden start token.</li><li>One call to the model outputs 65,536 raw scores, not percentages and not text; calling the same model twice on the same laptop returns the exact same scores.</li><li>Softmax runs outside the model to turn the gaps between raw scores into positive chances that add up to 100 percent, even when some scores are negative.</li><li>A whole sentence takes a loop: the outer program picks one token, adds it to the input, and calls the model again until the model predicts the stop token (ID 7) and the outer program halts.</li><li>Different replies come from the picking rule outside the model: greedy picking repeats the top token, sampling draws at random by the chances, and temperature stretches or flattens score gaps without changing the ranking.</li></ol></section><section class="notes-block study-notes" id="study-notes" aria-labelledby="notes-h"><div class="notes-head"><h2 class="notes-h" id="notes-h">Study notes</h2><a class="notes-md-link" href="notes.md">Plain Markdown (notes.md) &darr;</a></div><ol class="notes-list"><li class="note-item"><div class="note-top"><span class="note-k">Intro</span><span class="note-dur">1:12</span></div><h3 class="note-title">Chances, not an answer</h3><p class="note-summary">An AI model outputs chances across 65,536 next pieces rather than one answer, and four steps turn your prompt into a reply.</p><p class="note-hook">A real AI model does not output &quot;Paris&quot; as an answer: it gives Paris 95 percent, and after a sleepless night it ranks &quot;tired&quot; eleventh.</p><p class="note-links"><a class="note-jump" href="#watch" data-master-track="master" data-master-seek="0.0">Jump to 00:00 &uarr;</a><a class="note-ext" href="https://www.youtube.com/watch?v=plLLBq09NQY" rel="noopener">YouTube &nearr;</a></p></li><li class="note-item"><div class="note-top"><span class="note-k">Lesson 1</span><span class="note-dur">1:30</span></div><h3 class="note-title">Why AI doesn&#x27;t read words</h3><p class="note-summary">The model cannot read text directly: a tokenizer cuts your prompt into reusable pieces with leading spaces attached, turns each piece into a whole-number ID, and places a hidden start token in front.</p><p class="note-hook">The model receives six whole numbers for &quot;The capital of France is&quot;, including one hidden start token you did not type.</p><p class="note-links"><a class="note-jump" href="#watch" data-master-track="master" data-master-seek="72.149">Jump to 01:12 &uarr;</a><a class="note-ext" href="https://www.youtube.com/watch?v=plLLBq09NQY&t=72s" rel="noopener">YouTube &nearr;</a></p></li><li class="note-item"><div class="note-top"><span class="note-k">Lesson 2</span><span class="note-dur">1:58</span></div><h3 class="note-title">From raw scores to chances</h3><p class="note-summary">One call to the model produces 65,536 fixed raw scores that can dip below zero, and softmax outside the model turns score gaps into positive chances totaling 100 percent.</p><p class="note-hook">Paris scores 21, the lowest token scores minus 14, and softmax outside the model turns a 5-point lead into 95 percent.</p><p class="note-links"><a class="note-jump" href="#watch" data-master-track="master" data-master-seek="163.335">Jump to 02:43 &uarr;</a><a class="note-ext" href="https://www.youtube.com/watch?v=plLLBq09NQY&t=163s" rel="noopener">YouTube &nearr;</a></p></li><li class="note-item"><div class="note-top"><span class="note-k">Lesson 3</span><span class="note-dur">1:25</span></div><h3 class="note-title">One piece at a time (and who hits stop)</h3><p class="note-summary">A full reply comes from an outer loop that picks one token, adds it to the prompt, and calls the model again until the model predicts stop token ID 7 and the outer program halts.</p><p class="note-hook">Eight separate calls wrote &quot;The capital of France is Paris.&quot; The model predicted stop token ID 7; the outer program hit stop.</p><p class="note-links"><a class="note-jump" href="#watch" data-master-track="master" data-master-seek="283.064">Jump to 04:43 &uarr;</a><a class="note-ext" href="https://www.youtube.com/watch?v=plLLBq09NQY&t=283s" rel="noopener">YouTube &nearr;</a></p></li><li class="note-item"><div class="note-top"><span class="note-k">Lesson 4</span><span class="note-dur">2:24</span></div><h3 class="note-title">Why the same model gives different replies</h3><p class="note-summary">Because the model&#x27;s scores stay fixed for the same input, variety comes from the outer picking rule: sampling draws at random by the chances, and temperature divides scores before softmax without changing the ranking.</p><p class="note-hook">Greedy wrote &quot;Where Coffee Meets Community&quot;; a random draw on the same fixed model took a 2 percent first piece and wrote &quot;Brewed Beats for Comfort.&quot;</p><p class="note-links"><a class="note-jump" href="#watch" data-master-track="master" data-master-seek="369.833">Jump to 06:09 &uarr;</a><a class="note-ext" href="https://www.youtube.com/watch?v=plLLBq09NQY&t=369s" rel="noopener">YouTube &nearr;</a></p></li><li class="note-item"><div class="note-top"><span class="note-k">Lesson 5</span><span class="pill-incode">In code</span><span class="note-dur">2:32</span></div><h3 class="note-title">In code: The next-token loop, softmax, and temperature in Python</h3><p class="note-summary">Stable max-shifted softmax, temperature scaling, greedy versus seeded weighted sampling, and a stop-ID generation loop fit in under 50 lines of plain Python and map directly onto real PyTorch inference.</p><p class="note-hook">Naive exponential softmax crashes with <code>OverflowError</code> on real model score 21 at low temperature; subtracting the max fixes it in one line without changing a single probability.</p><p class="note-links"><a class="note-jump" href="#watch" data-master-track="in-code" data-master-seek="0.0">Watch In Code &uarr;</a><a class="note-ext" href="https://www.youtube.com/watch?v=X3k9aeX1J5Y" rel="noopener">YouTube &nearr;</a></p></li></ol></section><section class="notes-block topic-glossary" id="key-terms" aria-labelledby="terms-h"><h2 class="notes-h" id="terms-h">Key terms <span>&middot; 16 plain-language definitions</span></h2><dl class="cs-terms"><div class="cs-pair"><dt>model</dt><dd>A fixed calculation: token IDs go in, and one raw score for every possible next token comes out.</dd></div><div class="cs-pair"><dt>token</dt><dd>A small piece of text, often a word or part of one, that the model reads and writes one at a time.</dd></div><div class="cs-pair"><dt>tokenizer</dt><dd>The program that splits text into tokens and turns them into token IDs, and back again.</dd></div><div class="cs-pair"><dt>token id</dt><dd>The whole number that stands for one token. The model only ever sees these numbers, never the text.</dd></div><div class="cs-pair"><dt>start token</dt><dd>A hidden token, ID 1, placed before your text to mark the start of a sequence.</dd></div><div class="cs-pair"><dt>vocabulary</dt><dd>Every token the model can score: 65,536 of them for this model.</dd></div><div class="cs-pair"><dt>scores</dt><dd>The raw numbers the model gives every possible next token, also called logits.</dd></div><div class="cs-pair"><dt>softmax</dt><dd>The step outside the model that turns raw scores into probabilities that are all positive and add up to one.</dd></div><div class="cs-pair"><dt>probability</dt><dd>How likely a token is rated as the next one, from 0 to 1, shown here as a percent.</dd></div><div class="cs-pair"><dt>loop</dt><dd>Call the model, pick one token, add it to the end of the input, and call again, until a stop token appears.</dd></div><div class="cs-pair"><dt>stop token</dt><dd>The token that marks the end of a reply. Here it is ID 7, the end-of-turn marker. The outer program watches for it.</dd></div><div class="cs-pair"><dt>greedy</dt><dd>A picking rule that always takes the most probable next token.</dd></div><div class="cs-pair"><dt>sampling</dt><dd>A picking rule that draws the next token at random, weighted by its probability.</dd></div><div class="cs-pair"><dt>temperature</dt><dd>A number every score is divided by before softmax. Below 1, the top token gets even more of the probability. Above 1, the chances spread out.</dd></div><div class="cs-pair"><dt>top-k</dt><dd>A sampling rule that keeps only the k most probable tokens and draws from those.</dd></div><div class="cs-pair"><dt>seed</dt><dd>A starting number that fixes a program&#x27;s random draws, so a sampled run repeats on the same software.</dd></div></dl></section></div></section>
+<div class="lane lane-read" id="read" data-lane="read"><h2 class="lane-title vh">Read the full guide</h2><div class="read-grid"><nav class="toc-side" aria-label="Sections"><p class="toc-k">In this guide</p><ol><li><a href="#why-ai-does-not-read-words"><span class="toc-num">1</span>Why AI does not read words</a></li><li><a href="#from-raw-scores-to-chances"><span class="toc-num">2</span>From raw scores to chances</a></li><li><a href="#one-piece-at-a-time-and-who-hits-stop"><span class="toc-num">3</span>One piece at a time, and who hits stop</a></li><li><a href="#why-the-same-model-gives-different-replies"><span class="toc-num">4</span>Why the same model gives different replies</a></li><li><a href="#put-it-together"><span class="toc-num">5</span>Put it together</a></li><li><a href="#cheat-sheet"><span class="toc-num"></span>Cheat sheet</a></li></ol></nav><div class="read-col"><details class="toc-inline"><summary>Sections</summary><ol><li><a href="#why-ai-does-not-read-words"><span class="toc-num">1</span>Why AI does not read words</a></li><li><a href="#from-raw-scores-to-chances"><span class="toc-num">2</span>From raw scores to chances</a></li><li><a href="#one-piece-at-a-time-and-who-hits-stop"><span class="toc-num">3</span>One piece at a time, and who hits stop</a></li><li><a href="#why-the-same-model-gives-different-replies"><span class="toc-num">4</span>Why the same model gives different replies</a></li><li><a href="#put-it-together"><span class="toc-num">5</span>Put it together</a></li><li><a href="#cheat-sheet"><span class="toc-num"></span>Cheat sheet</a></li></ol></details><article class="chapter" data-chapter="" data-chapter-id="T-how-an-ai-writes-a-reply" data-label="Topic" data-chapter-title="How an AI Writes a Reply"><div class="chapter-intro"><p>You type a question into an AI chat, hit Enter, and a reply streams onto the screen. Ask the exact same question a second time, and the reply changes. What actually happens between hitting Enter and seeing those words, and why does the same AI give a different answer the second time?</p>
+<p>A real language model does not pull a stored answer out of a vault. We ran a small open model, LiquidAI's LFM2.5-230M, on a laptop CPU and inspected what came back from one single call. Given the incomplete sentence <code>The capital of France is</code>, the model did not return the word <code>Paris</code>. After turning its output into percentages, <code>Paris</code> received 95.22 percent of the chance, while the other 4.78 percent spread across 65,535 other possible next pieces. Given an open prompt, <code>I stayed up all night, so today I feel</code>, the top pick was <code>like</code> at 34.90 percent, and the word most people expect, <code>tired</code>, landed eleventh at 1.63 percent.</p>
+<p>Even more surprising: calling that exact same model twice on the same laptop with the same input returned the exact same 65,536 raw numbers every time. Yet when we asked it for a one-line coffee-shop slogan under two picking rules, it wrote <code>"Where Coffee Meets Community"</code> on one run and <code>"Brewed Beats for Comfort"</code> on the other.</p>
+<p>Four steps connect the moment you hit Enter to the reply on your screen:</p>
+<ol>
+<li><strong>Cut text into numbered pieces.</strong> A helper program splits your text into pieces and swaps each piece for a whole number.</li>
+<li><strong>Score every option and convert to chances.</strong> One call to the model gives a raw score to every piece it knows, and a separate step turns those score gaps into percentages that add up to 100 percent.</li>
+<li><strong>Repeat one piece at a time until stop.</strong> An outer program picks one piece, adds it to the end of your prompt, and calls the model again until a stop marker arrives.</li>
+<li><strong>Choose how to pick.</strong> Taking the top piece repeats the same reply; drawing at random by the chances creates variety, and temperature tunes how sharp or spread out those chances are.</li>
+</ol>
+<p>Every main section below works with plain words, small examples you can inspect whole, and real results from LFM2.5-230M. No programming or math beyond basic arithmetic is required. Programmers who want runnable Python and PyTorch code can read the optional <strong>In code</strong> subsections at the end of each section; the main text does not depend on them.</p>
+</div><section class="section objectives inthis" id="what-you-will-be-able-to-do" data-map="none"><div class="sec-head"><h2><span class="sec-title">What you will be able to do</span><a class="sec-anchor" href="#what-you-will-be-able-to-do" aria-label="Link to this section: What you will be able to do">#</a></h2></div>
+<ol>
+<li>Explain what enters an AI model: text cut into reusable pieces called tokens (with leading spaces attached), swapped for whole-number IDs, and prefixed with a hidden start token.</li>
+<li>Separate raw model scores from probabilities, explain how softmax turns score gaps into positive shares adding up to 100 percent, and state why chances beat a single hard answer.</li>
+<li>Trace how an outer loop builds a full sentence one token per call, and explain why the outer program halts generation rather than the model itself.</li>
+<li>Explain why the same fixed model produces different replies under greedy picking, weighted sampling, and temperature scaling, and why temperature leaves the token ranking intact.</li>
+</ol>
+</section><section class="section " id="why-ai-does-not-read-words" data-map="none"><div class="sec-head"><h2><span class="sec-num">1</span><span class="sec-title">Why AI does not read words</span><a class="sec-anchor" href="#why-ai-does-not-read-words" aria-label="Link to this section: Why AI does not read words">#</a></h2></div>
+<p>The model cannot read English letters or whole words directly. Before the model computes anything, a helper program cuts your text into small chunks and trades each chunk for a whole number. A <span class="term-wrap"><dfn class="term" data-term="token" data-def="A small piece of text, often a word or part of one, that the model reads and writes one at a time." tabindex="0" aria-describedby="term-token">token</dfn><span class="term-card" role="tooltip" id="term-token"><span class="term-k">Term</span> <span class="term-word">token</span><span class="term-def">A small piece of text, often a word or part of one, that the model reads and writes one at a time.</span></span></span> is a small piece of text, often a word or part of one, that the model reads and writes one at a time. A <span class="term-wrap"><dfn class="term" data-term="token id" data-def="The whole number that stands for one token. The model only ever sees these numbers, never the text." tabindex="0" aria-describedby="term-token-id">token ID</dfn><span class="term-card" role="tooltip" id="term-token-id"><span class="term-k">Term</span> <span class="term-word">token id</span><span class="term-def">The whole number that stands for one token. The model only ever sees these numbers, never the text.</span></span></span> is the whole number that stands for one token. The model only ever sees these numbers, never the text. The <span class="term-wrap"><dfn class="term" data-term="tokenizer" data-def="The program that splits text into tokens and turns them into token IDs, and back again." tabindex="0" aria-describedby="term-tokenizer">tokenizer</dfn><span class="term-card" role="tooltip" id="term-tokenizer"><span class="term-k">Term</span> <span class="term-word">tokenizer</span><span class="term-def">The program that splits text into tokens and turns them into token IDs, and back again.</span></span></span> is the program that splits text into tokens and turns them into token IDs, and back again.</p>
+<p>Start with a small tokenizer built around a nine-piece lookup table. Its simple rule walks across a sentence from left to right, grabs the longest piece in its list that matches, and replaces each piece with its ID number. It also places a special <code>&lt;start&gt;</code> piece at the very front, even though nobody typed it.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Input text</th>
+<th>Pieces chosen</th>
+<th>Token IDs sent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>The capital of France is</code></td>
+<td><code>&lt;start&gt;</code>, <code>The</code>, <code>·capital</code>, <code>·of</code>, <code>·France</code>, <code>·is</code></td>
+<td><code>1,&nbsp;2,&nbsp;4,&nbsp;5,&nbsp;6,&nbsp;7</code></td>
+</tr>
+<tr>
+<td><code>·Parisian</code></td>
+<td><code>&lt;start&gt;</code>, <code>·Paris</code>, <code>ian</code></td>
+<td><code>1,&nbsp;8,&nbsp;9</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Three details stand out in that small table. First, the dot <code>·</code> marks a space, and each space stays glued onto the front of its piece (<code>·capital</code> is one token, not a space token followed by a word). Second, the tokenizer matched <code>·capital</code> whole instead of stopping at <code>·cap</code>, because its rule picked the longer piece. Third, <code>·Parisian</code> was not stored whole in the nine-piece list, so it split into two reusable pieces: <code>·Paris</code> and <code>ian</code>.</p>
+<p>Why chop text into reusable word pieces instead of listing every whole English word, or going the other direction and using single letters? Listing every whole word swells the lookup table into millions of entries and still fails the moment someone types a typo, a new brand name, or a coined compound. Single letters keep the lookup table small, around a hundred symbols, yet one short sentence becomes dozens of tiny steps that are slow to process and harder to track. Fixed word pieces sit in the sweet spot: common words stay intact as one piece, rare or new words assemble cleanly from familiar parts, and the model can represent any text using one fixed menu.</p>
+<p>Now look at the real tokenizer for LFM2.5-230M on the exact same two inputs. The real tokenizer uses its own learned splitting rules rather than longest-piece-first, over a fixed menu called its <span class="term-wrap"><dfn class="term" data-term="vocabulary" data-def="Every token the model can score: 65,536 of them for this model." tabindex="0" aria-describedby="term-vocabulary">vocabulary</dfn><span class="term-card" role="tooltip" id="term-vocabulary"><span class="term-k">Term</span> <span class="term-word">vocabulary</span><span class="term-def">Every token the model can score: 65,536 of them for this model.</span></span></span>: every token the model can score, 65,536 of them for this model.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Input text</th>
+<th>Real LFM2.5-230M pieces</th>
+<th>Real token IDs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>The capital of France is</code></td>
+<td><code>&lt;\|startoftext\|&gt;</code>, <code>The</code>, <code>·capital</code>, <code>·of</code>, <code>·France</code>, <code>·is</code></td>
+<td><code>1, 1098, 5706, 803, 4481, 856</code></td>
+</tr>
+<tr>
+<td><code>·Parisian</code></td>
+<td><code>&lt;\|startoftext\|&gt;</code>, <code>·Paris</code>, <code>ian</code></td>
+<td><code>1,&nbsp;5242,&nbsp;1184</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The real tokenizer turned five typed words into six whole numbers. The first piece, <code>&lt;|startoftext|&gt;</code> with ID <code>1</code>, is a <span class="term-wrap"><dfn class="term" data-term="start token" data-def="A hidden token, ID 1, placed before your text to mark the start of a sequence." tabindex="0" aria-describedby="term-start-token">start token</dfn><span class="term-card" role="tooltip" id="term-start-token"><span class="term-k">Term</span> <span class="term-word">start token</span><span class="term-def">A hidden token, ID 1, placed before your text to mark the start of a sequence.</span></span></span>: a hidden token, ID 1, placed before your text to mark the start of a sequence. Nobody typed it, yet it goes in front of your prompt. <code>·Parisian</code> again split into <code>·Paris</code> (<code>5242</code>) plus <code>ian</code> (<code>1184</code>).</p>
+<p>A common assumption is that one token equals one word. Real runs break that assumption right away. <code>·Parisian</code> takes two tokens. Later in this guide, when the model writes a coffee slogan, the single word <code>·Meets</code> splits into two tokens as well (<code>·Me</code> and <code>ets</code>), and <code>"Brewed</code> splits into three (<code>"B</code>, <code>rew</code>, and <code>ed</code>). Those whole-number IDs are the entire input the model receives.</p>
+<aside class="check"><p class="check-label">Check</p><p class="check-q">If a tokenizer's list holds both <code>·cap</code> and <code>·capital</code> and follows a longest-piece-first rule, how does it cut <code>·capital</code>?</p><details class="check-a"><summary>Show the answer</summary><p>It picks <code>·capital</code> as one piece, because <code>·capital</code> is longer than <code>·cap</code> and still matches the text.</p></details></aside>
+<h3>In code: tokenizing text in Python and on LFM2.5-230M</h3>
+<p>In plain Python, our nine-piece example tokenizer is a dictionary paired with a <code>while</code> loop that slices off the longest matching prefix:</p>
+<figure class="listing" id="listing-1" data-file="tokens.py"><figcaption><span class="listing-label">Listing 1</span> <span class="listing-file">tokens.py</span></figcaption><pre class="code"><code class="language-python"><span class="n">VOCAB</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;&lt;start&gt;&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">&quot;The&quot;</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">&quot; cap&quot;</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">&quot; capital&quot;</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span>
+         <span class="s2">&quot; of&quot;</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span> <span class="s2">&quot; France&quot;</span><span class="p">:</span> <span class="mi">6</span><span class="p">,</span> <span class="s2">&quot; is&quot;</span><span class="p">:</span> <span class="mi">7</span><span class="p">,</span> <span class="s2">&quot; Paris&quot;</span><span class="p">:</span> <span class="mi">8</span><span class="p">,</span>
+         <span class="s2">&quot;ian&quot;</span><span class="p">:</span> <span class="mi">9</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">tokenize</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+    <span class="n">pieces</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;&lt;start&gt;&quot;</span><span class="p">]</span>               <span class="c1"># added, never typed</span>
+    <span class="k">while</span> <span class="n">text</span><span class="p">:</span>
+        <span class="n">piece</span> <span class="o">=</span> <span class="nb">max</span><span class="p">((</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">VOCAB</span> <span class="k">if</span> <span class="n">text</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">p</span><span class="p">)),</span>
+                    <span class="n">key</span><span class="o">=</span><span class="nb">len</span><span class="p">)</span>           <span class="c1"># longest piece that fits</span>
+        <span class="n">pieces</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">piece</span><span class="p">)</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="n">text</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">piece</span><span class="p">):]</span>
+    <span class="k">return</span> <span class="n">pieces</span><span class="p">,</span> <span class="p">[</span><span class="n">VOCAB</span><span class="p">[</span><span class="n">p</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">pieces</span><span class="p">]</span>
+
+
+<span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;The capital of France is&quot;</span><span class="p">,</span> <span class="s2">&quot; Parisian&quot;</span><span class="p">):</span>
+    <span class="n">pieces</span><span class="p">,</span> <span class="n">ids</span> <span class="o">=</span> <span class="n">tokenize</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">pieces</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span>
+</code></pre></figure>
+<figure class="output" data-listing="1"><figcaption><span class="output-label">Output</span> <span class="output-of">of Listing 1</span></figcaption><pre class="terminal"><code><span class="prompt">$</span> <span class="command">python3 tokens.py</span>
+[&#x27;&lt;start&gt;&#x27;, &#x27;The&#x27;, &#x27; capital&#x27;, &#x27; of&#x27;, &#x27; France&#x27;, &#x27; is&#x27;]
+[1, 2, 4, 5, 6, 7]
+[&#x27;&lt;start&gt;&#x27;, &#x27; Paris&#x27;, &#x27;ian&#x27;]
+[1, 8, 9]</code></pre></figure>
+<p>Every real-model listing in the <strong>In code</strong> sections of this guide imports one shared loader, <code>load.py</code>, which loads the pinned revision of <code>LiquidAI/LFM2.5-230M</code> and its tokenizer through PyTorch and Hugging Face Transformers (<code>pip install torch transformers</code>):</p>
+<figure class="listing" id="listing-2" data-file="load.py"><figcaption><span class="listing-label">Listing 2</span> <span class="listing-file">load.py</span></figcaption><pre class="code"><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoTokenizer</span><span class="p">,</span> <span class="n">AutoModelForCausalLM</span>
+
+<span class="n">REPO</span> <span class="o">=</span> <span class="s2">&quot;LiquidAI/LFM2.5-230M&quot;</span>
+<span class="n">REV</span> <span class="o">=</span> <span class="s2">&quot;40cb2ad3b3044d5a41eee083a6103c8b523afa45&quot;</span>
+<span class="n">tok</span> <span class="o">=</span> <span class="n">AutoTokenizer</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">REPO</span><span class="p">,</span> <span class="n">revision</span><span class="o">=</span><span class="n">REV</span><span class="p">)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">AutoModelForCausalLM</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span>
+    <span class="n">REPO</span><span class="p">,</span> <span class="n">revision</span><span class="o">=</span><span class="n">REV</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">bfloat16</span><span class="p">)</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+</code></pre></figure>
+<p>Running the real tokenizer on the same two strings prints the 65,536-token vocabulary size and the real IDs recorded on our laptop:</p>
+<figure class="listing" id="listing-3" data-file="ids.py"><figcaption><span class="listing-label">Listing 3</span> <span class="listing-file">ids.py</span></figcaption><pre class="code"><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">load</span><span class="w"> </span><span class="kn">import</span> <span class="n">tok</span><span class="p">,</span> <span class="n">model</span>
+
+<span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;The capital of France is&quot;</span><span class="p">,</span> <span class="s2">&quot; Parisian&quot;</span><span class="p">):</span>
+    <span class="n">ids</span> <span class="o">=</span> <span class="n">tok</span><span class="p">(</span><span class="n">text</span><span class="p">)</span><span class="o">.</span><span class="n">input_ids</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot; &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">tok</span><span class="o">.</span><span class="n">decode</span><span class="p">([</span><span class="n">i</span><span class="p">]))</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">ids</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;vocabulary:&quot;</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">vocab_size</span><span class="p">,</span> <span class="s2">&quot;tokens&quot;</span><span class="p">)</span>
+</code></pre></figure>
+<figure class="output" data-listing="3"><figcaption><span class="output-label">Output</span> <span class="output-of">of Listing 3</span></figcaption><pre class="terminal"><code><span class="prompt">$</span> <span class="command">python3 ids.py</span>
+&#x27;&lt;|startoftext|&gt;&#x27; &#x27;The&#x27; &#x27; capital&#x27; &#x27; of&#x27; &#x27; France&#x27; &#x27; is&#x27;
+[1, 1098, 5706, 803, 4481, 856]
+&#x27;&lt;|startoftext|&gt;&#x27; &#x27; Paris&#x27; &#x27;ian&#x27;
+[1, 5242, 1184]
+vocabulary: 65536 tokens</code></pre></figure>
+</section><section class="section " id="from-raw-scores-to-chances" data-map="none"><div class="sec-head"><h2><span class="sec-num">2</span><span class="sec-title">From raw scores to chances</span><a class="sec-anchor" href="#from-raw-scores-to-chances" aria-label="Link to this section: From raw scores to chances">#</a></h2></div>
+<p>Six whole numbers enter the model, and neither English text nor percentages come back out. A <span class="term-wrap"><dfn class="term" data-term="model" data-def="A fixed calculation: token IDs go in, and one raw score for every possible next token comes out." tabindex="0" aria-describedby="term-model">model</dfn><span class="term-card" role="tooltip" id="term-model"><span class="term-k">Term</span> <span class="term-word">model</span><span class="term-def">A fixed calculation: token IDs go in, and one raw score for every possible next token comes out.</span></span></span> is a fixed calculation: token IDs go in, and one raw score for every possible next token comes out.</p>
+<p>When we sent the six France IDs (<code>[1, 1098, 5706, 803, 4481, 856]</code>) into LFM2.5-230M on a laptop CPU, one call returned 65,536 raw numbers, one for every piece in its vocabulary. We then ran the exact same six IDs through the model a second time on the same laptop and compared all 65,536 outputs. Every single number came back identical.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Token piece</th>
+<th style="text-align: right;">Raw score (call 1)</th>
+<th style="text-align: right;">Raw score (call 2, same laptop)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>·Paris</code></td>
+<td style="text-align: right;"><code>21.00</code></td>
+<td style="text-align: right;"><code>21.00</code></td>
+</tr>
+<tr>
+<td><code>·Re</code></td>
+<td style="text-align: right;"><code>15.88</code></td>
+<td style="text-align: right;"><code>15.88</code></td>
+</tr>
+<tr>
+<td><code>·Strasbourg</code></td>
+<td style="text-align: right;"><code>15.69</code></td>
+<td style="text-align: right;"><code>15.69</code></td>
+</tr>
+<tr>
+<td><code>·Bordeaux</code></td>
+<td style="text-align: right;"><code>15.31</code></td>
+<td style="text-align: right;"><code>15.31</code></td>
+</tr>
+<tr>
+<td><code>·Lyon</code></td>
+<td style="text-align: right;"><code>15.12</code></td>
+<td style="text-align: right;"><code>15.12</code></td>
+</tr>
+<tr>
+<td>Lowest of all 65,536</td>
+<td style="text-align: right;"><code>-14.06</code></td>
+<td style="text-align: right;"><code>-14.06</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Seeing <code>21.00</code> next to <code>·Paris</code> invites an easy mistake: assuming <code>21</code> means a <code>21%</code> chance. Look at the bottom row of the table. The lowest token scored <code>-14.06</code>. A percentage cannot go below zero, and these numbers do not add up to 100. They are <span class="term-wrap"><dfn class="term" data-term="scores" data-def="The raw numbers the model gives every possible next token, also called logits." tabindex="0" aria-describedby="term-scores">scores</dfn><span class="term-card" role="tooltip" id="term-scores"><span class="term-k">Term</span> <span class="term-word">scores</span><span class="term-def">The raw numbers the model gives every possible next token, also called logits.</span></span></span>: the raw numbers the model gives every possible next token, also called logits. Higher means the model favors that token more, with no fixed floor or ceiling.</p>
+<p>Turning raw scores into readable chances takes a separate step outside the model. <span class="term-wrap"><dfn class="term" data-term="softmax" data-def="The step outside the model that turns raw scores into probabilities that are all positive and add up to one." tabindex="0" aria-describedby="term-softmax">Softmax</dfn><span class="term-card" role="tooltip" id="term-softmax"><span class="term-k">Term</span> <span class="term-word">softmax</span><span class="term-def">The step outside the model that turns raw scores into probabilities that are all positive and add up to one.</span></span></span> is the step outside the model that turns raw scores into probabilities that are all positive and add up to one. A <span class="term-wrap"><dfn class="term" data-term="probability" data-def="How likely a token is rated as the next one, from 0 to 1, shown here as a percent." tabindex="0" aria-describedby="term-probability">probability</dfn><span class="term-card" role="tooltip" id="term-probability"><span class="term-k">Term</span> <span class="term-word">probability</span><span class="term-def">How likely a token is rated as the next one, from 0 to 1, shown here as a percent.</span></span></span> is how likely a token is rated as the next one, from 0 to 1, shown here as a percent.</p>
+<p>See softmax work whole on three made-up scores inspired by a sleepless night: <code>·tired</code> at <code>2.0</code>, <code>·great</code> at <code>1.0</code>, and <code>·hungry</code> at <code>-1.0</code>. Softmax performs two moves:</p>
+<ol>
+<li>Convert every raw score into a positive number by raising a fixed constant (about <code>2.72</code>) to the power of the score. Going up by one point multiplies that number by about <code>2.72</code>; going down by one point divides by about <code>2.72</code>, so even negative scores shrink without reaching zero.</li>
+<li>Add all the positive numbers together, then divide each one by the total so every piece gets its share of 100 percent.</li>
+</ol>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table class="rows">
+<thead>
+<tr>
+<th>Word</th>
+<th style="text-align: right;">Raw score</th>
+<th>Gap over next word</th>
+<th style="text-align: right;">After softmax</th>
+<th style="text-align: right;">After adding +10 to every score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Word"><code>·tired</code></td>
+<td style="text-align: right;" data-label="Raw score"><code>2.0</code></td>
+<td data-label="Gap over next word"><code>+1</code> over <code>·great</code></td>
+<td style="text-align: right;" data-label="After softmax"><code>70.5%</code></td>
+<td style="text-align: right;" data-label="After adding +10 to every score"><code>70.5%</code></td>
+</tr>
+<tr>
+<td data-label="Word"><code>·great</code></td>
+<td style="text-align: right;" data-label="Raw score"><code>1.0</code></td>
+<td data-label="Gap over next word"><code>+2</code> over <code>·hungry</code></td>
+<td style="text-align: right;" data-label="After softmax"><code>25.9%</code></td>
+<td style="text-align: right;" data-label="After adding +10 to every score"><code>25.9%</code></td>
+</tr>
+<tr>
+<td data-label="Word"><code>·hungry</code></td>
+<td style="text-align: right;" data-label="Raw score"><code>-1.0</code></td>
+<td data-label="Gap over next word">negative becomes positive</td>
+<td style="text-align: right;" data-label="After softmax"><code>3.5%</code></td>
+<td style="text-align: right;" data-label="After adding +10 to every score"><code>3.5%</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Look at three properties in that table. First, <code>·hungry</code> had a negative score (<code>-1.0</code>), yet it still got a small positive share (<code>3.5%</code>). Second, <code>·tired</code> led <code>·great</code> by one point and received <code>2.72</code> times its share (<code>70.5%</code> vs. <code>25.9%</code>). Third, adding <code>+10</code> to every score (turning <code>2,&nbsp;1,&nbsp;-1</code> into <code>12,&nbsp;11,&nbsp;9</code>) did not change a single percentage. Only the <strong>gaps</strong> between scores decide the shares.</p>
+<p>Now pass LFM2.5-230M's real 65,536 raw scores for <code>The capital of France is</code> through the exact same softmax step. <code>·Paris</code> scored <code>21.00</code>, roughly five points ahead of second place (<code>·Re</code> at <code>15.88</code>). Multiplying by about <code>2.72</code> five times magnifies a five-point lead by more than a hundredfold, handing <code>·Paris</code> almost the entire pie:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Token piece</th>
+<th style="text-align: right;">Raw score</th>
+<th style="text-align: right;">After softmax</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>·Paris</code></td>
+<td style="text-align: right;"><code>21.00</code></td>
+<td style="text-align: right;"><code>95.22%</code></td>
+</tr>
+<tr>
+<td><code>·Re</code></td>
+<td style="text-align: right;"><code>15.88</code></td>
+<td style="text-align: right;"><code>0.57%</code></td>
+</tr>
+<tr>
+<td><code>·Strasbourg</code></td>
+<td style="text-align: right;"><code>15.69</code></td>
+<td style="text-align: right;"><code>0.47%</code></td>
+</tr>
+<tr>
+<td><code>·Bordeaux</code></td>
+<td style="text-align: right;"><code>15.31</code></td>
+<td style="text-align: right;"><code>0.32%</code></td>
+</tr>
+<tr>
+<td><code>·Lyon</code></td>
+<td style="text-align: right;"><code>15.12</code></td>
+<td style="text-align: right;"><code>0.27%</code></td>
+</tr>
+<tr>
+<td>Remaining 65,531 tokens combined</td>
+<td style="text-align: right;">down to <code>-14.06</code></td>
+<td style="text-align: right;"><code>3.15%</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>All 65,536 probabilities add up to <code>1.0000</code> (100 percent).</p>
+<p>Wait: if <code>·Paris</code> already had the highest raw score, why bother turning scores into chances at all instead of having the model output one single word? Three real reasons show up right away when we compare the France prompt against an open-ended prompt on the same model:</p>
+<ul>
+<li><strong>Many continuations can fit.</strong> On <code>I stayed up all night, so today I feel</code>, the top token <code>·like</code> gets <code>34.90%</code>, followed by <code>·a</code> (<code>5.35%</code>), <code>·so</code> (<code>4.44%</code>), <code>·really</code> (<code>3.25%</code>), and <code>·better</code> (<code>2.23%</code>). The word <code>·tired</code> sits at rank 11 (<code>1.63%</code>). The top five hold half the probability (<code>50.16%</code>), while the remaining 65,531 tokens split the other <code>49.84%</code>. A single answer would throw away every other reasonable continuation.</li>
+<li><strong>Chances show certainty on one shared scale.</strong> Raw scores depend on each prompt's spread, whereas percentages sit on one <code>0</code> to <code>100</code> scale. Seeing <code>95.22%</code> on <code>·Paris</code> next to <code>34.90%</code> on <code>·like</code> tells you at a glance that the first prompt has one overwhelming favorite while the second is wide open.</li>
+<li><strong>Outer rules can choose from chances.</strong> An outer program can either take the top percentage or draw randomly using the percentages as draw shares. Raw scores cannot serve as draw shares until softmax makes them positive and sums them to 100 percent.</li>
+</ul>
+<p>A related mistake is thinking that anything below 100 percent means the model is uncertain or wrong. Because softmax gives every single one of 65,536 tokens a tiny positive share, even a dominant favorite like <code>·Paris</code> at <code>95.22%</code> still leaves <code>4.78%</code> spread across the other 65,535 tokens.</p>
+<aside class="check"><p class="check-label">Check</p><p class="check-q">In the three-word example (<code>2.0,&nbsp;1.0,&nbsp;-1.0</code>), what happens to the softmax probabilities if you subtract <code>5</code> from all three scores?</p><details class="check-a"><summary>Show the answer</summary><p>Nothing changes. Subtracting the same constant from every score leaves every gap intact, so the probabilities stay <code>70.5%</code>, <code>25.9%</code>, and <code>3.5%</code>.</p></details></aside>
+<h3>In code: softmax, raw scores, and probability mass</h3>
+<p>Here is the three-word softmax script executed in plain Python, including a check that adding <code>+10.0</code> leaves every probability identical. Notice line 6 subtracts <code>max(scores)</code> before calling <code>math.exp</code>; because shifting every score keeps all gaps identical, the math is unchanged and large scores cannot overflow <code>math.exp</code>:</p>
+<figure class="listing" id="listing-4" data-file="softmax.py"><figcaption><span class="listing-label">Listing 4</span> <span class="listing-file">softmax.py</span></figcaption><pre class="code"><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">softmax</span><span class="p">(</span><span class="n">scores</span><span class="p">):</span>
+    <span class="n">top</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">scores</span><span class="p">)</span>                  <span class="c1"># shifting keeps all gaps</span>
+    <span class="n">powers</span> <span class="o">=</span> <span class="p">[</span><span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">s</span> <span class="o">-</span> <span class="n">top</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">scores</span><span class="p">]</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">powers</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">p</span> <span class="o">/</span> <span class="n">total</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">powers</span><span class="p">]</span>
+
+
+<span class="n">words</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot; tired&quot;</span><span class="p">,</span> <span class="s2">&quot; great&quot;</span><span class="p">,</span> <span class="s2">&quot; hungry&quot;</span><span class="p">]</span>
+<span class="n">scores</span> <span class="o">=</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">]</span>
+<span class="n">probs</span> <span class="o">=</span> <span class="n">softmax</span><span class="p">(</span><span class="n">scores</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">scores</span><span class="p">,</span> <span class="n">probs</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">w</span><span class="si">!r:</span><span class="s2">9</span><span class="si">}</span><span class="s2"> score </span><span class="si">{</span><span class="n">s</span><span class="si">:</span><span class="s2">5.1f</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="n">p</span><span class="si">:</span><span class="s2">6.1%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;sum:&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">probs</span><span class="p">)</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">shifted</span> <span class="o">=</span> <span class="n">softmax</span><span class="p">([</span><span class="n">s</span> <span class="o">+</span> <span class="mf">10.0</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">scores</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;same after +10:&quot;</span><span class="p">,</span> <span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">probs</span><span class="p">]</span>
+      <span class="o">==</span> <span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">shifted</span><span class="p">])</span>
+</code></pre></figure>
+<figure class="output" data-listing="4"><figcaption><span class="output-label">Output</span> <span class="output-of">of Listing 4</span></figcaption><pre class="terminal"><code><span class="prompt">$</span> <span class="command">python3 softmax.py</span>
+&#x27; tired&#x27;  score   2.0 -&gt;  70.5%
+&#x27; great&#x27;  score   1.0 -&gt;  25.9%
+&#x27; hungry&#x27; score  -1.0 -&gt;   3.5%
+sum: 100%
+same after +10: True</code></pre></figure>
+<p>On the real model, <code>scores.py</code> runs <code>LFM2.5-230M</code> twice on the same six France IDs and verifies that all 65,536 raw scores match bit for bit on this laptop, and <code>probs.py</code> applies <code>torch.softmax</code> outside the model:</p>
+<figure class="listing" id="listing-5" data-file="scores.py"><figcaption><span class="listing-label">Listing 5</span> <span class="listing-file">scores.py</span></figcaption><pre class="code"><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">load</span><span class="w"> </span><span class="kn">import</span> <span class="n">tok</span><span class="p">,</span> <span class="n">model</span>
+
+<span class="n">ids</span> <span class="o">=</span> <span class="n">tok</span><span class="p">(</span><span class="s2">&quot;The capital of France is&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">input_ids</span>
+<span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+    <span class="n">scores</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="n">ids</span><span class="p">]))</span><span class="o">.</span><span class="n">logits</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">again</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="n">ids</span><span class="p">]))</span><span class="o">.</span><span class="n">logits</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">),</span> <span class="s2">&quot;IDs in -&gt;&quot;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">scores</span><span class="p">),</span> <span class="s2">&quot;scores out&quot;</span><span class="p">)</span>
+<span class="n">top</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">topk</span><span class="p">(</span><span class="n">scores</span><span class="o">.</span><span class="n">float</span><span class="p">(),</span> <span class="mi">5</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">s</span><span class="p">,</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">top</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">top</span><span class="o">.</span><span class="n">indices</span><span class="p">):</span>
+    <span class="n">piece</span> <span class="o">=</span> <span class="n">tok</span><span class="o">.</span><span class="n">decode</span><span class="p">([</span><span class="nb">int</span><span class="p">(</span><span class="n">i</span><span class="p">)])</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  </span><span class="si">{</span><span class="n">piece</span><span class="si">!r:</span><span class="s2">14</span><span class="si">}</span><span class="s2"> score </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="si">:</span><span class="s2">6.2f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;lowest score:&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">scores</span><span class="o">.</span><span class="n">min</span><span class="p">())</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;same IDs again, same scores:&quot;</span><span class="p">,</span>
+      <span class="n">torch</span><span class="o">.</span><span class="n">equal</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">again</span><span class="p">))</span>
+</code></pre></figure>
+<figure class="output" data-listing="5"><figcaption><span class="output-label">Output</span> <span class="output-of">of Listing 5</span></figcaption><pre class="terminal"><code><span class="prompt">$</span> <span class="command">python3 scores.py</span>
+6 IDs in -&gt; 65536 scores out
+  &#x27; Paris&#x27;       score  21.00
+  &#x27; Re&#x27;          score  15.88
+  &#x27; Strasbourg&#x27;  score  15.69
+  &#x27; Bordeaux&#x27;    score  15.31
+  &#x27; Lyon&#x27;        score  15.12
+lowest score: -14.06
+same IDs again, same scores: True</code></pre></figure>
+<figure class="listing" id="listing-6" data-file="probs.py"><figcaption><span class="listing-label">Listing 6</span> <span class="listing-file">probs.py</span></figcaption><pre class="code"><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">load</span><span class="w"> </span><span class="kn">import</span> <span class="n">tok</span><span class="p">,</span> <span class="n">model</span>
+
+<span class="n">ids</span> <span class="o">=</span> <span class="n">tok</span><span class="p">(</span><span class="s2">&quot;The capital of France is&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">input_ids</span>
+<span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+    <span class="n">scores</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="n">ids</span><span class="p">]))</span><span class="o">.</span><span class="n">logits</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">float</span><span class="p">()</span>
+<span class="n">probs</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>    <span class="c1"># e ** score, then shares</span>
+<span class="n">top</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">topk</span><span class="p">(</span><span class="n">probs</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">top</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">top</span><span class="o">.</span><span class="n">indices</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  </span><span class="si">{</span><span class="n">tok</span><span class="o">.</span><span class="n">decode</span><span class="p">([</span><span class="nb">int</span><span class="p">(</span><span class="n">i</span><span class="p">)])</span><span class="si">!r:</span><span class="s2">14</span><span class="si">}</span><span class="s2"> score&quot;</span>
+          <span class="sa">f</span><span class="s2">&quot; </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">scores</span><span class="p">[</span><span class="n">i</span><span class="p">])</span><span class="si">:</span><span class="s2">6.2f</span><span class="si">}</span><span class="s2">  -&gt;  </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="si">:</span><span class="s2">6.2%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;all 65,536 added up:&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">probs</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></figure>
+<figure class="output" data-listing="6"><figcaption><span class="output-label">Output</span> <span class="output-of">of Listing 6</span></figcaption><pre class="terminal"><code><span class="prompt">$</span> <span class="command">python3 probs.py</span>
+  &#x27; Paris&#x27;       score  21.00  -&gt;  95.22%
+  &#x27; Re&#x27;          score  15.88  -&gt;   0.57%
+  &#x27; Strasbourg&#x27;  score  15.69  -&gt;   0.47%
+  &#x27; Bordeaux&#x27;    score  15.31  -&gt;   0.32%
+  &#x27; Lyon&#x27;        score  15.12  -&gt;   0.27%
+all 65,536 added up: 1.0000</code></pre></figure>
+<p>Finally, <code>mass.py</code> inspects both the France prompt and the open-ended sleepless-night prompt, printing the top tokens alongside the total probability left in the long tail of 65,531 remaining tokens:</p>
+<figure class="listing" id="listing-7" data-file="mass.py"><figcaption><span class="listing-label">Listing 7</span> <span class="listing-file">mass.py</span></figcaption><pre class="code"><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">load</span><span class="w"> </span><span class="kn">import</span> <span class="n">tok</span><span class="p">,</span> <span class="n">model</span>
+
+<span class="n">ids</span> <span class="o">=</span> <span class="n">tok</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">input_ids</span>
+<span class="n">k</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">2</span> <span class="k">else</span> <span class="mi">5</span>
+<span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="n">ids</span><span class="p">]))</span><span class="o">.</span><span class="n">logits</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">float</span><span class="p">(),</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">top</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">topk</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">r</span><span class="p">,</span> <span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">top</span><span class="p">),</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="n">piece</span> <span class="o">=</span> <span class="n">tok</span><span class="o">.</span><span class="n">decode</span><span class="p">([</span><span class="nb">int</span><span class="p">(</span><span class="n">i</span><span class="p">)])</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">r</span><span class="si">:</span><span class="s2">&gt;2</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">piece</span><span class="si">!r:</span><span class="s2">12</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">q</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">v</span> <span class="o">=</span> <span class="n">top</span><span class="o">.</span><span class="n">values</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;top 1 </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span>
+      <span class="sa">f</span><span class="s2">&quot;  ranks 2-5 </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">5</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span>
+      <span class="sa">f</span><span class="s2">&quot;  rest </span><span class="si">{</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">[:</span><span class="mi">5</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span>
+      <span class="sa">f</span><span class="s2">&quot;  (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">5</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> tokens)&quot;</span><span class="p">)</span>
+</code></pre></figure>
+<figure class="output" data-listing="7"><figcaption><span class="output-label">Output</span> <span class="output-of">of Listing 7</span></figcaption><pre class="terminal"><code><span class="prompt">$</span> <span class="command">python3 mass.py &quot;I stayed up all night, so today I feel&quot; 12</span>
+ 1 &#x27; like&#x27;      0.3490
+ 2 &#x27; a&#x27;         0.0535
+ 3 &#x27; so&#x27;        0.0444
+ 4 &#x27; really&#x27;    0.0325
+ 5 &#x27; better&#x27;    0.0223
+ 6 &#x27; very&#x27;      0.0210
+ 7 &#x27; more&#x27;      0.0197
+ 8 &#x27; pretty&#x27;    0.0197
+ 9 &#x27; good&#x27;      0.0185
+10 &#x27; great&#x27;     0.0174
+11 &#x27; tired&#x27;     0.0163
+12 &#x27; even&#x27;      0.0153
+top 1 0.3490  ranks 2-5 0.1527  rest 0.4984  (65,531 tokens)</code></pre></figure>
+</section><section class="section " id="one-piece-at-a-time-and-who-hits-stop" data-map="none"><div class="sec-head"><h2><span class="sec-num">3</span><span class="sec-title">One piece at a time, and who hits stop</span><a class="sec-anchor" href="#one-piece-at-a-time-and-who-hits-stop" aria-label="Link to this section: One piece at a time, and who hits stop">#</a></h2></div>
+<p>One call to the model produces chances for a single next token, nothing more. So how does a full sentence stream across your chat window? An outer program calls the exact same model repeatedly. A <span class="term-wrap"><dfn class="term" data-term="loop" data-def="Call the model, pick one token, add it to the end of the input, and call again, until a stop token appears." tabindex="0" aria-describedby="term-loop">loop</dfn><span class="term-card" role="tooltip" id="term-loop"><span class="term-k">Term</span> <span class="term-word">loop</span><span class="term-def">Call the model, pick one token, add it to the end of the input, and call again, until a stop token appears.</span></span></span> means: call the model, pick one token, add it to the end of the input, and call again, until a stop token appears.</p>
+<p>Every token you watch appear on screen represents another complete round trip:</p>
+<ol>
+<li>Send the current list of token IDs to the model.</li>
+<li>Convert the 65,536 raw scores into chances with softmax.</li>
+<li>Pick one next token ID (in the run below, using <span class="term-wrap"><dfn class="term" data-term="greedy" data-def="A picking rule that always takes the most probable next token." tabindex="0" aria-describedby="term-greedy">greedy</dfn><span class="term-card" role="tooltip" id="term-greedy"><span class="term-k">Term</span> <span class="term-word">greedy</span><span class="term-def">A picking rule that always takes the most probable next token.</span></span></span>: a picking rule that always takes the most probable next token).</li>
+<li>Append that picked ID to the end of the prompt list and check whether it is the stop marker. If not, feed the longer list back into step 1.</li>
+</ol>
+<p>Here is every single call when we asked LFM2.5-230M, <code>"What is the capital of France? Answer in one sentence."</code>, starting from 21 prompt IDs and taking the highest-chance piece at each step:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table class="rows">
+<thead>
+<tr>
+<th style="text-align: right;">Call</th>
+<th>Chosen token</th>
+<th style="text-align: right;">Chance</th>
+<th>Runner-up</th>
+<th style="text-align: right;">Runner-up chance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;" data-label="Call">1</td>
+<td data-label="Chosen token"><code>The</code></td>
+<td style="text-align: right;" data-label="Chance"><code>98.4%</code></td>
+<td data-label="Runner-up"><code>Paris</code></td>
+<td style="text-align: right;" data-label="Runner-up chance"><code>1.4%</code></td>
+</tr>
+<tr>
+<td style="text-align: right;" data-label="Call">2</td>
+<td data-label="Chosen token"><code>·capital</code></td>
+<td style="text-align: right;" data-label="Chance"><code>100.0%</code></td>
+<td data-label="Runner-up"><code>·Capital</code></td>
+<td style="text-align: right;" data-label="Runner-up chance"><code>0.0%</code></td>
+</tr>
+<tr>
+<td style="text-align: right;" data-label="Call">3</td>
+<td data-label="Chosen token"><code>·of</code></td>
+<td style="text-align: right;" data-label="Chance"><code>100.0%</code></td>
+<td data-label="Runner-up"><code>·city</code></td>
+<td style="text-align: right;" data-label="Runner-up chance"><code>0.0%</code></td>
+</tr>
+<tr>
+<td style="text-align: right;" data-label="Call">4</td>
+<td data-label="Chosen token"><code>·France</code></td>
+<td style="text-align: right;" data-label="Chance"><code>100.0%</code></td>
+<td data-label="Runner-up"><code>·French</code></td>
+<td style="text-align: right;" data-label="Runner-up chance"><code>0.0%</code></td>
+</tr>
+<tr>
+<td style="text-align: right;" data-label="Call">5</td>
+<td data-label="Chosen token"><code>·is</code></td>
+<td style="text-align: right;" data-label="Chance"><code>100.0%</code></td>
+<td data-label="Runner-up"><code>&lt;\|im_end\|&gt;</code></td>
+<td style="text-align: right;" data-label="Runner-up chance"><code>0.0%</code></td>
+</tr>
+<tr>
+<td style="text-align: right;" data-label="Call">6</td>
+<td data-label="Chosen token"><code>·Paris</code></td>
+<td style="text-align: right;" data-label="Chance"><code>97.3%</code></td>
+<td data-label="Runner-up"><code>·France</code></td>
+<td style="text-align: right;" data-label="Runner-up chance"><code>1.8%</code></td>
+</tr>
+<tr>
+<td style="text-align: right;" data-label="Call">7</td>
+<td data-label="Chosen token"><code>.</code></td>
+<td style="text-align: right;" data-label="Chance"><code>99.8%</code></td>
+<td data-label="Runner-up"><code>&lt;\|im_end\|&gt;</code></td>
+<td style="text-align: right;" data-label="Runner-up chance"><code>0.2%</code></td>
+</tr>
+<tr>
+<td style="text-align: right;" data-label="Call">8</td>
+<td data-label="Chosen token"><code>&lt;\|im_end\|&gt;</code> (ID 7)</td>
+<td style="text-align: right;" data-label="Chance"><code>100.0%</code></td>
+<td data-label="Runner-up"><code>·</code> (space)</td>
+<td style="text-align: right;" data-label="Runner-up chance"><code>0.0%</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><em>(Values printed as <code>100.0%</code> and <code>0.0%</code> are rounded to one decimal place from three-decimal outputs.)</em></p>
+<p>Eight calls built the sentence <code>The capital of France is Paris.</code> followed by <code>&lt;|im_end|&gt;</code>, which has token ID <code>7</code>.</p>
+<p>That eighth step exposes a subtle misconception. It is tempting to say, "After the period, the model decided it was finished and stopped." The model cannot start or stop a loop. On call 8, the model did the exact same thing it did on calls 1 through 7: it scored all 65,536 pieces in its vocabulary, and <code>&lt;|im_end|&gt;</code> (<code>ID&nbsp;7</code>) came out on top. A <span class="term-wrap"><dfn class="term" data-term="stop token" data-def="The token that marks the end of a reply. Here it is ID 7, the end-of-turn marker. The outer program watches for it." tabindex="0" aria-describedby="term-stop-token">stop token</dfn><span class="term-card" role="tooltip" id="term-stop-token"><span class="term-k">Term</span> <span class="term-word">stop token</span><span class="term-def">The token that marks the end of a reply. Here it is ID 7, the end-of-turn marker. The outer program watches for it.</span></span></span> is the token that marks the end of a reply. Here it is ID 7, the end-of-turn marker. The outer program watches for it.</p>
+<p>The outer program checks each newly picked ID against its stop list. The instant <code>ID&nbsp;7</code> shows up, the outer program stops calling the model and displays the finished text. If the outer program forgot to check for <code>ID&nbsp;7</code>, or watched for the wrong ID number, the loop would feed <code>ID&nbsp;7</code> right back into the model and keep generating new tokens until a maximum length cap halted it. The model predicts the stop token; the outer program hits the brakes.</p>
+<aside class="check"><p class="check-label">Check</p><p class="check-q">After the model outputs a period on call 7, what actually ends the reply?</p><details class="check-a"><summary>Show the answer</summary><p>On call 8, the model rates <code>&lt;|im_end|&gt;</code> (ID 7) highest, and the outer program recognizes ID 7 as the stop token and halts the loop. The model itself stops nothing.</p></details></aside>
+<h3>In code: the generation loop in plain Python and PyTorch</h3>
+<p>Here is the real eight-call loop we ran on <code>LFM2.5-230M</code>. It formats the question as a chat user turn, runs up to 40 steps, converts scores to probabilities via <code>torch.softmax</code>, appends the top token ID (<code>i[0]</code>), and exits on <code>if ids[-1] == 7: break</code>. For clarity, this loop sends the full <code>ids</code> list on each call:</p>
+<figure class="listing" id="listing-8" data-file="loop.py"><figcaption><span class="listing-label">Listing 8</span> <span class="listing-file">loop.py</span></figcaption><pre class="code"><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">load</span><span class="w"> </span><span class="kn">import</span> <span class="n">tok</span><span class="p">,</span> <span class="n">model</span>
+
+<span class="n">msgs</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">]}]</span>
+<span class="n">ids</span> <span class="o">=</span> <span class="n">tok</span><span class="o">.</span><span class="n">apply_chat_template</span><span class="p">(</span>
+    <span class="n">msgs</span><span class="p">,</span> <span class="n">add_generation_prompt</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">tokenize</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">),</span> <span class="s2">&quot;prompt IDs&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">40</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+        <span class="n">scores</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="n">ids</span><span class="p">]))</span><span class="o">.</span><span class="n">logits</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">probs</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">scores</span><span class="o">.</span><span class="n">float</span><span class="p">(),</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">p</span><span class="p">,</span> <span class="n">i</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">topk</span><span class="p">(</span><span class="n">probs</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="n">ids</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">i</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>              <span class="c1"># greedy: take the top</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">tok</span><span class="o">.</span><span class="n">decode</span><span class="p">([</span><span class="nb">int</span><span class="p">(</span><span class="n">i</span><span class="p">[</span><span class="mi">0</span><span class="p">])]),</span> <span class="n">tok</span><span class="o">.</span><span class="n">decode</span><span class="p">([</span><span class="nb">int</span><span class="p">(</span><span class="n">i</span><span class="p">[</span><span class="mi">1</span><span class="p">])])</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">step</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">a</span><span class="si">!r:</span><span class="s2">12</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;  runner-up </span><span class="si">{</span><span class="n">b</span><span class="si">!r:</span><span class="s2">12</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">ids</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">7</span><span class="p">:</span>                   <span class="c1"># &lt;|im_end|&gt;: stop</span>
+        <span class="k">break</span>
+</code></pre></figure>
+<figure class="output" data-listing="8"><figcaption><span class="output-label">Output</span> <span class="output-of">of Listing 8</span></figcaption><pre class="terminal"><code><span class="prompt">$</span> <span class="command">python3 loop.py &quot;What is the capital of France? Answer in one sentence.&quot;</span>
+21 prompt IDs
+0 &#x27;The&#x27;        0.984  runner-up &#x27;Paris&#x27;      0.014
+1 &#x27; capital&#x27;   1.000  runner-up &#x27; Capital&#x27;   0.000
+2 &#x27; of&#x27;        1.000  runner-up &#x27; city&#x27;      0.000
+3 &#x27; France&#x27;    1.000  runner-up &#x27; French&#x27;    0.000
+4 &#x27; is&#x27;        1.000  runner-up &#x27;&lt;|im_end|&gt;&#x27; 0.000
+5 &#x27; Paris&#x27;     0.973  runner-up &#x27; France&#x27;    0.018
+6 &#x27;.&#x27;          0.998  runner-up &#x27;&lt;|im_end|&gt;&#x27; 0.002
+7 &#x27;&lt;|im_end|&gt;&#x27; 1.000  runner-up &#x27; &#x27;          0.000</code></pre></figure>
+<p>You can also run the complete loop mechanics on any machine without downloading model weights. <code>reply_loop.py</code> below uses an eight-token vocabulary and a fixed example score table indexed by the last token ID alone (a real model computes over every ID in <code>out</code>, rather than <code>out[-1]</code> alone):</p>
+<figure class="listing" id="listing-9" data-file="reply_loop.py"><figcaption><span class="listing-label">Listing 9</span> <span class="listing-file">reply_loop.py</span></figcaption><pre class="code"><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+
+<span class="n">VOCAB</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;&lt;start&gt;&quot;</span><span class="p">,</span> <span class="s2">&quot; Coffee&quot;</span><span class="p">,</span> <span class="s2">&quot; Brew&quot;</span><span class="p">,</span> <span class="s2">&quot; meets&quot;</span><span class="p">,</span> <span class="s2">&quot; warms&quot;</span><span class="p">,</span>
+         <span class="s2">&quot; people.&quot;</span><span class="p">,</span> <span class="s2">&quot; mornings.&quot;</span><span class="p">,</span> <span class="s2">&quot;&lt;end&gt;&quot;</span><span class="p">]</span>
+<span class="n">STOP_ID</span> <span class="o">=</span> <span class="mi">7</span>
+<span class="n">SCORES</span> <span class="o">=</span> <span class="p">{</span>                   <span class="c1"># example scores by last token ID</span>
+    <span class="mi">0</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
+    <span class="mi">1</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.4</span><span class="p">,</span> <span class="mf">1.4</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
+    <span class="mi">2</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">,</span> <span class="mf">2.2</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
+    <span class="mi">3</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">,</span> <span class="mf">1.1</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
+    <span class="mi">4</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.1</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
+    <span class="mi">5</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">],</span>
+    <span class="mi">6</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">],</span>
+<span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">softmax</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">1.0</span><span class="p">):</span>
+    <span class="n">scaled</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span> <span class="o">/</span> <span class="n">temperature</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">scores</span><span class="p">]</span>
+    <span class="n">top</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">scaled</span><span class="p">)</span>                  <span class="c1"># prevents exp overflow</span>
+    <span class="n">powers</span> <span class="o">=</span> <span class="p">[</span><span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">s</span> <span class="o">-</span> <span class="n">top</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">scaled</span><span class="p">]</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">powers</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">p</span> <span class="o">/</span> <span class="n">total</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">powers</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">greedy</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">):</span>
+        <span class="n">probs</span> <span class="o">=</span> <span class="n">softmax</span><span class="p">(</span><span class="n">SCORES</span><span class="p">[</span><span class="n">out</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]],</span> <span class="n">temperature</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">greedy</span><span class="p">:</span>
+            <span class="n">nxt</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">probs</span><span class="p">)),</span> <span class="n">key</span><span class="o">=</span><span class="n">probs</span><span class="o">.</span><span class="fm">__getitem__</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">nxt</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">choices</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">probs</span><span class="p">)),</span> <span class="n">probs</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">nxt</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">nxt</span> <span class="o">==</span> <span class="n">STOP_ID</span><span class="p">:</span>             <span class="c1"># outer code stops</span>
+            <span class="k">break</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">kw</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">&quot;greedy&quot;</span><span class="p">,</span> <span class="nb">dict</span><span class="p">(</span><span class="n">greedy</span><span class="o">=</span><span class="kc">True</span><span class="p">)),</span>
+                  <span class="p">(</span><span class="s2">&quot;temp 1&quot;</span><span class="p">,</span> <span class="nb">dict</span><span class="p">(</span><span class="n">temperature</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)),</span>
+                  <span class="p">(</span><span class="s2">&quot;temp 0.1&quot;</span><span class="p">,</span> <span class="nb">dict</span><span class="p">(</span><span class="n">temperature</span><span class="o">=</span><span class="mf">0.1</span><span class="p">))):</span>
+    <span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">seq</span> <span class="o">=</span> <span class="n">generate</span><span class="p">([</span><span class="mi">0</span><span class="p">],</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>
+    <span class="n">reply</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">VOCAB</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">seq</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">label</span><span class="si">:</span><span class="s2">8</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">seq</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="n">reply</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></figure>
+<figure class="output" data-listing="9"><figcaption><span class="output-label">Output</span> <span class="output-of">of Listing 9</span></figcaption><pre class="terminal"><code><span class="prompt">$</span> <span class="command">python3 reply_loop.py</span>
+greedy   [0, 1, 3, 5, 7] -&gt; &#x27;Coffee meets people.&#x27;
+temp 1   [0, 1, 4, 6, 7] -&gt; &#x27;Coffee warms mornings.&#x27;
+temp 0.1 [0, 1, 3, 5, 7] -&gt; &#x27;Coffee meets people.&#x27;</code></pre></figure>
+</section><section class="section " id="why-the-same-model-gives-different-replies" data-map="none"><div class="sec-head"><h2><span class="sec-num">4</span><span class="sec-title">Why the same model gives different replies</span><a class="sec-anchor" href="#why-the-same-model-gives-different-replies" aria-label="Link to this section: Why the same model gives different replies">#</a></h2></div>
+<p>If calling LFM2.5-230M twice with the same prompt returns the exact same 65,536 raw scores, why does an AI give you a different answer the second time you ask?</p>
+<p>The randomness does not live inside the model. It lives in the <strong>picking rule</strong> that the outer program applies after softmax.</p>
+<h3>Greedy picking versus a weighted random draw</h3>
+<p>Picture three words with chances of <code>50%</code> (<code>·tired</code>), <code>30%</code> (<code>·great</code>), and <code>20%</code> (<code>·hungry</code>). Under <strong>greedy</strong> picking, the outer program takes the largest share every single time: six picks produce <code>tired, tired, tired, tired, tired, tired</code>. Under <span class="term-wrap"><dfn class="term" data-term="sampling" data-def="A picking rule that draws the next token at random, weighted by its probability." tabindex="0" aria-describedby="term-sampling">sampling</dfn><span class="term-card" role="tooltip" id="term-sampling"><span class="term-k">Term</span> <span class="term-word">sampling</span><span class="term-def">A picking rule that draws the next token at random, weighted by its probability.</span></span></span>, a picking rule that draws the next token at random, weighted by its probability, the outer program spins a weighted wheel sized to those shares.</p>
+<p>When we spun that <code>50&nbsp;/&nbsp;30&nbsp;/&nbsp;20</code> wheel 1,000 times in Python on our machine, the first six spins opened <code>hungry, great, tired, tired, great, tired</code>. Over all 1,000 spins, <code>·tired</code> came up <code>508</code> times, <code>·great</code> <code>302</code> times, and <code>·hungry</code> <code>190</code> times: right around one time in five.</p>
+<p>Both rules earn their keep. Greedy repeats the same top choice every time, which suits a single-fact question. Sampling introduces variety, which suits brainstorming or writing a slogan.</p>
+<p>Now watch both rules on LFM2.5-230M when we ask, <code>"Write a one-line slogan for a coffee shop."</code> (with other generation settings held fixed so only the picking rule differs). For the random draw, the outer program also applies <span class="term-wrap"><dfn class="term" data-term="top-k" data-def="A sampling rule that keeps only the k most probable tokens and draws from those." tabindex="0" aria-describedby="term-top-k">top-k</dfn><span class="term-card" role="tooltip" id="term-top-k"><span class="term-k">Term</span> <span class="term-word">top-k</span><span class="term-def">A sampling rule that keeps only the k most probable tokens and draws from those.</span></span></span>: a sampling rule that keeps only the k most probable tokens and draws from those (here, the top 50 tokens):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Picking rule</th>
+<th>Output on LFM2.5-230M</th>
+<th style="text-align: right;">Tokens generated</th>
+<th>Ended on stop ID 7?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Greedy (top token every step)</td>
+<td><code>"Where Coffee Meets Community"</code></td>
+<td style="text-align: right;">8</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Sampling (from top 50, one draw)</td>
+<td><code>"Brewed Beats for Comfort"</code></td>
+<td style="text-align: right;">10</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>The two slogans diverged on the very first token. Before anything was written, the model's raw probabilities for step 1 gave a plain quote mark <code>"</code> <code>62.06%</code>, <code>"S</code> <code>25.87%</code>, and <code>"B</code> <code>2.12%</code> (<code>2.15%</code> among the top 50). Greedy took <code>"</code>, then <code>Where</code>, then <code>·Coffee</code>. The random draw landed on the thin <code>2%</code> slice for <code>"B</code>. Once <code>"B</code> joined the prompt, every subsequent call predicted continuations of <code>"B</code>, leading to <code>rew</code>, <code>ed</code>, <code>·Be</code>, <code>ats</code>, and <code>"Brewed Beats for Comfort"</code>. Across the whole 10-token reply, 5 of the 10 draws were not the top token.</p>
+<p>A tempting assumption is that sampling makes the model "get creative" or change its mind inside. It does not. The model's raw scores on step 1 were identical in both runs. Because each chosen token gets appended to the prompt for the next call, a single unlikely draw early on steers the entire rest of the sentence down a new path.</p>
+<h3>Temperature: stretching or flattening the gaps</h3>
+<p>What if you want variety, yet drawing a <code>2%</code> token on step 1 feels too wild? That is what temperature controls. <span class="term-wrap"><dfn class="term" data-term="temperature" data-def="A number every score is divided by before softmax. Below 1, the top token gets even more of the probability. Above 1, the chances spread out." tabindex="0" aria-describedby="term-temperature">Temperature</dfn><span class="term-card" role="tooltip" id="term-temperature"><span class="term-k">Term</span> <span class="term-word">temperature</span><span class="term-def">A number every score is divided by before softmax. Below 1, the top token gets even more of the probability. Above 1, the chances spread out.</span></span></span> is a number every score is divided by before softmax. Below 1, the top token gets even more of the probability. Above 1, the chances spread out.</p>
+<p>Return to our tiny three-word example with raw scores <code>2.0</code> (<code>·tired</code>), <code>1.0</code> (<code>·great</code>), and <code>-1.0</code> (<code>·hungry</code>), and divide all three scores by three different temperatures before running softmax:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table class="rows">
+<thead>
+<tr>
+<th>Temperature</th>
+<th>Scaled scores (<code>score&nbsp;/&nbsp;temp</code>)</th>
+<th style="text-align: right;"><code>·tired</code></th>
+<th style="text-align: right;"><code>·great</code></th>
+<th style="text-align: right;"><code>·hungry</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Temperature"><code>0.1</code> (low)</td>
+<td data-label="Scaled scores (score / temp)"><code>20.0,&nbsp;10.0,&nbsp;-10.0</code></td>
+<td style="text-align: right;" data-label="·tired"><code>100.0%</code></td>
+<td style="text-align: right;" data-label="·great"><code>0.0%</code></td>
+<td style="text-align: right;" data-label="·hungry"><code>0.0%</code></td>
+</tr>
+<tr>
+<td data-label="Temperature"><code>1.0</code> (unchanged)</td>
+<td data-label="Scaled scores (score / temp)"><code>2.0,&nbsp;1.0,&nbsp;-1.0</code></td>
+<td style="text-align: right;" data-label="·tired"><code>70.5%</code></td>
+<td style="text-align: right;" data-label="·great"><code>25.9%</code></td>
+<td style="text-align: right;" data-label="·hungry"><code>3.5%</code></td>
+</tr>
+<tr>
+<td data-label="Temperature"><code>2.0</code> (high)</td>
+<td data-label="Scaled scores (score / temp)"><code>1.0,&nbsp;0.5,&nbsp;-0.5</code></td>
+<td style="text-align: right;" data-label="·tired"><code>54.7%</code></td>
+<td style="text-align: right;" data-label="·great"><code>33.1%</code></td>
+<td style="text-align: right;" data-label="·hungry"><code>12.2%</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><em>(At temperature <code>0.1</code>, <code>·tired</code> calculates to <code>99.995%</code> and <code>·great</code> to <code>0.0045%</code>, which print as <code>100.0%</code> and <code>0.0%</code> at one decimal place.)</em></p>
+<p>Dividing by <code>0.1</code> is the same as multiplying every score by <code>10</code>. The one-point gap between <code>·tired</code> and <code>·great</code> stretches into a ten-point gap, and softmax turns a stretched gap into an overwhelming favorite. Dividing by <code>2.0</code> cuts every gap in half, letting <code>·great</code> climb to <code>33.1%</code> and <code>·hungry</code> rise from <code>3.5%</code> to <code>12.2%</code>.</p>
+<p>Now apply that exact division to the real coffee-shop slogan's first step across all 65,536 scores of LFM2.5-230M:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Temperature</th>
+<th style="text-align: right;"><code>"</code></th>
+<th style="text-align: right;"><code>"S</code></th>
+<th style="text-align: right;"><code>"B</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1.0</code></td>
+<td style="text-align: right;"><code>62.06%</code></td>
+<td style="text-align: right;"><code>25.87%</code></td>
+<td style="text-align: right;"><code>2.12%</code></td>
+</tr>
+<tr>
+<td><code>0.1</code></td>
+<td style="text-align: right;"><code>99.98%</code></td>
+<td style="text-align: right;"><code>0.02%</code></td>
+<td style="text-align: right;"><code>0.00%</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Dividing the real scores by <code>0.1</code> pushed the leading quote mark from <code>62.06%</code> to <code>99.98%</code>, squeezing <code>"B</code> down to <code>0.00%</code> at two decimals.</p>
+<p>Two persistent misconceptions vanish once you see that table:</p>
+<ul>
+<li><strong>Temperature does not make the model smarter or change its ranking.</strong> Dividing positive and negative numbers by a positive temperature preserves their exact order. <code>·tired</code> stayed first at <code>0.1</code>, <code>1.0</code>, and <code>2.0</code>; <code>"</code> stayed ahead of <code>"S</code> and <code>"B</code> on the real model.</li>
+<li><strong>Temperature <code>0.1</code> does not mean "10 percent random."</strong> On the real slogan's first step, <code>0.1</code> drove a <code>62.06%</code> leader up to <code>99.98%</code>, pushing random sampling very close to greedy picking.</li>
+</ul>
+<aside class="check"><p class="check-label">Check</p><p class="check-q">Suppose a model gives <code>·cat</code> a score of <code>3.0</code> and <code>·dog</code> a score of <code>2.0</code>. Can setting temperature to <code>2.0</code> make <code>·dog</code> more probable than <code>·cat</code>?</p><details class="check-a"><summary>Show the answer</summary><p>No. Dividing both scores by <code>2.0</code> gives <code>1.5</code> and <code>1.0</code>, so <code>·cat</code> stays ahead; the higher temperature only shrinks the gap so <code>·dog</code> gets a larger share than before.</p></details></aside>
+<h3>In code: picking, temperature, and the low-temperature overflow trap</h3>
+<p>The two small plain-Python scripts below produced the exact spinner counts (<code>pick.py</code>) and temperature table (<code>temp.py</code>) above. A <span class="term-wrap"><dfn class="term" data-term="seed" data-def="A starting number that fixes a program&#x27;s random draws, so a sampled run repeats on the same software." tabindex="0" aria-describedby="term-seed">seed</dfn><span class="term-card" role="tooltip" id="term-seed"><span class="term-k">Term</span> <span class="term-word">seed</span><span class="term-def">A starting number that fixes a program&#x27;s random draws, so a sampled run repeats on the same software.</span></span></span> is a starting number that fixes a program's random draws, so a sampled run repeats on the same software:</p>
+<figure class="listing" id="listing-10" data-file="pick.py"><figcaption><span class="listing-label">Listing 10</span> <span class="listing-file">pick.py</span></figcaption><pre class="code"><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+
+<span class="n">probs</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot; tired&quot;</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">&quot; great&quot;</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">,</span> <span class="s2">&quot; hungry&quot;</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">greedy</span><span class="p">(</span><span class="n">probs</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">probs</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">probs</span><span class="o">.</span><span class="n">get</span><span class="p">)</span>   <span class="c1"># always the top choice</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span><span class="n">probs</span><span class="p">):</span>                     <span class="c1"># weighted random draw</span>
+    <span class="k">return</span> <span class="n">random</span><span class="o">.</span><span class="n">choices</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">probs</span><span class="p">),</span> <span class="nb">list</span><span class="p">(</span><span class="n">probs</span><span class="o">.</span><span class="n">values</span><span class="p">()))[</span><span class="mi">0</span><span class="p">]</span>
+
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;greedy: &quot;</span><span class="p">,</span> <span class="o">*</span><span class="p">[</span><span class="n">greedy</span><span class="p">(</span><span class="n">probs</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">)])</span>
+<span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">draws</span> <span class="o">=</span> <span class="p">[</span><span class="n">sample</span><span class="p">(</span><span class="n">probs</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1000</span><span class="p">)]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;sampled:&quot;</span><span class="p">,</span> <span class="o">*</span><span class="p">[</span><span class="n">w</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">draws</span><span class="p">[:</span><span class="mi">6</span><span class="p">]])</span>
+<span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">probs</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  </span><span class="si">{</span><span class="n">w</span><span class="si">!r:</span><span class="s2">9</span><span class="si">}</span><span class="s2"> drawn </span><span class="si">{</span><span class="n">draws</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="n">w</span><span class="p">)</span><span class="si">:</span><span class="s2">4</span><span class="si">}</span><span class="s2"> of 1000&quot;</span><span class="p">)</span>
+</code></pre></figure>
+<figure class="output" data-listing="10"><figcaption><span class="output-label">Output</span> <span class="output-of">of Listing 10</span></figcaption><pre class="terminal"><code><span class="prompt">$</span> <span class="command">python3 pick.py</span>
+greedy:  tired tired tired tired tired tired
+sampled: hungry great tired tired great tired
+  &#x27; tired&#x27;  drawn  508 of 1000
+  &#x27; great&#x27;  drawn  302 of 1000
+  &#x27; hungry&#x27; drawn  190 of 1000</code></pre></figure>
+<figure class="listing" id="listing-11" data-file="temp.py"><figcaption><span class="listing-label">Listing 11</span> <span class="listing-file">temp.py</span></figcaption><pre class="code"><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">softmax</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">1.0</span><span class="p">):</span>
+    <span class="n">scaled</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span> <span class="o">/</span> <span class="n">temperature</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">scores</span><span class="p">]</span>
+    <span class="n">top</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">scaled</span><span class="p">)</span>                  <span class="c1"># shifting keeps all gaps</span>
+    <span class="n">powers</span> <span class="o">=</span> <span class="p">[</span><span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">s</span> <span class="o">-</span> <span class="n">top</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">scaled</span><span class="p">]</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">powers</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">p</span> <span class="o">/</span> <span class="n">total</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">powers</span><span class="p">]</span>
+
+
+<span class="n">words</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot; tired&quot;</span><span class="p">,</span> <span class="s2">&quot; great&quot;</span><span class="p">,</span> <span class="s2">&quot; hungry&quot;</span><span class="p">]</span>
+<span class="n">scores</span> <span class="o">=</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">):</span>
+    <span class="n">ps</span> <span class="o">=</span> <span class="n">softmax</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+    <span class="n">row</span> <span class="o">=</span> <span class="s2">&quot;  &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">p</span><span class="si">:</span><span class="s2">6.1%</span><span class="si">}</span><span class="s2">&quot;</span>
+                    <span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">ps</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;temp </span><span class="si">{</span><span class="n">t</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">row</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></figure>
+<figure class="output" data-listing="11"><figcaption><span class="output-label">Output</span> <span class="output-of">of Listing 11</span></figcaption><pre class="terminal"><code><span class="prompt">$</span> <span class="command">python3 temp.py</span>
+temp 0.1: tired 100.0%  great   0.0%  hungry   0.0%
+temp 1.0: tired  70.5%  great  25.9%  hungry   3.5%
+temp 2.0: tired  54.7%  great  33.1%  hungry  12.2%</code></pre></figure>
+<p>Subtracting <code>top&nbsp;=&nbsp;max(scaled)</code> inside <code>softmax()</code> prevents a real low-temperature crash. Dividing real scores like <code>21.0</code> by a small temperature makes <code>s&nbsp;/&nbsp;temperature</code> huge. <code>overflow_check.py</code> tests naive <code>math.exp(s&nbsp;/&nbsp;t)</code> against the max-shifted version on LFM2.5-230M's real extreme scores (<code>21.0</code>, <code>15.88</code>, <code>-14.06</code>):</p>
+<figure class="listing" id="listing-12" data-file="overflow_check.py"><figcaption><span class="listing-label">Listing 12</span> <span class="listing-file">overflow_check.py</span></figcaption><pre class="code"><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="n">scores</span> <span class="o">=</span> <span class="p">[</span><span class="mf">21.0</span><span class="p">,</span> <span class="mf">15.88</span><span class="p">,</span> <span class="o">-</span><span class="mf">14.06</span><span class="p">]</span>     <span class="c1"># top 2 and min from LFM2.5</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">raw</span> <span class="o">=</span> <span class="p">[</span><span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">s</span> <span class="o">/</span> <span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">scores</span><span class="p">]</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;ok (max exp </span><span class="si">{</span><span class="nb">max</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">)&quot;</span>
+    <span class="k">except</span> <span class="ne">OverflowError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;OverflowError (</span><span class="si">{</span><span class="n">err</span><span class="si">}</span><span class="s2">)&quot;</span>
+    <span class="n">scaled</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span> <span class="o">/</span> <span class="n">t</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">scores</span><span class="p">]</span>
+    <span class="n">top</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">scaled</span><span class="p">)</span>
+    <span class="n">safe</span> <span class="o">=</span> <span class="p">[</span><span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">s</span> <span class="o">-</span> <span class="n">top</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">scaled</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;temp </span><span class="si">{</span><span class="n">t</span><span class="si">:</span><span class="s2">4</span><span class="si">}</span><span class="s2"> naive:  </span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;temp </span><span class="si">{</span><span class="n">t</span><span class="si">:</span><span class="s2">4</span><span class="si">}</span><span class="s2"> stable: ok (max exp </span><span class="si">{</span><span class="nb">max</span><span class="p">(</span><span class="n">safe</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+</code></pre></figure>
+<figure class="output" data-listing="12"><figcaption><span class="output-label">Output</span> <span class="output-of">of Listing 12</span></figcaption><pre class="terminal"><code><span class="prompt">$</span> <span class="command">python3 overflow_check.py</span>
+temp  1.0 naive:  ok (max exp 1.32e+09)
+temp  1.0 stable: ok (max exp 1.0)
+temp  0.1 naive:  ok (max exp 1.59e+91)
+temp  0.1 stable: ok (max exp 1.0)
+temp 0.02 naive:  OverflowError (math range error)
+temp 0.02 stable: ok (max exp 1.0)</code></pre></figure>
+<p>At <code>temperature&nbsp;=&nbsp;0.02</code>, <code>21.0&nbsp;/&nbsp;0.02&nbsp;=&nbsp;1050</code>, which exceeds Python's 64-bit float range and raises <code>OverflowError</code>. Subtracting <code>max(scaled)</code> caps the largest exponent at <code>0</code> (<code>exp(0)&nbsp;=&nbsp;1.0</code>) while keeping every score gap and every probability exact.</p>
+<p>On the real model, <code>sample2.py</code> compares greedy against <code>temperature = 1.0, top_k = 50</code> (with seed <code>0</code> and the model's default repetition penalty explicitly turned off so only the picking rule changes), and <code>firststep.py</code> computes the exact first-step probabilities across all 65,536 scores at temperatures <code>1.0</code> and <code>0.1</code>:</p>
+<figure class="listing" id="listing-13" data-file="sample2.py"><figcaption><span class="listing-label">Listing 13</span> <span class="listing-file">sample2.py</span></figcaption><pre class="code"><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">textwrap</span><span class="o">,</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">load</span><span class="w"> </span><span class="kn">import</span> <span class="n">tok</span><span class="p">,</span> <span class="n">model</span>
+
+<span class="n">Q</span> <span class="o">=</span> <span class="s2">&quot;Write a one-line slogan for a coffee shop.&quot;</span>
+<span class="n">msgs</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">Q</span><span class="p">}]</span>
+<span class="n">ids</span> <span class="o">=</span> <span class="n">tok</span><span class="o">.</span><span class="n">apply_chat_template</span><span class="p">(</span>
+    <span class="n">msgs</span><span class="p">,</span> <span class="n">add_generation_prompt</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">return_tensors</span><span class="o">=</span><span class="s2">&quot;pt&quot;</span><span class="p">,</span> <span class="n">tokenize</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">]</span>
+<span class="n">off</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">repetition_penalty</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>   <span class="c1"># override the file</span>
+<span class="n">rules</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;greedy&quot;</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">do_sample</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="o">**</span><span class="n">off</span><span class="p">),</span>
+    <span class="s2">&quot;shipped&quot;</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">do_sample</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
+                    <span class="n">top_k</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">repetition_penalty</span><span class="o">=</span><span class="mf">1.05</span><span class="p">),</span>
+    <span class="s2">&quot;hot&quot;</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">do_sample</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+                <span class="n">top_k</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="o">**</span><span class="n">off</span><span class="p">)}</span>
+<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">2</span><span class="p">:</span>
+    <span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">2</span><span class="p">]))</span>
+<span class="n">out</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">max_new_tokens</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span>
+                     <span class="o">**</span><span class="n">rules</span><span class="p">[</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">]])</span>
+<span class="n">new</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">ids</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]:]</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">new</span><span class="p">),</span> <span class="s2">&quot;tokens, last ID&quot;</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">new</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
+<span class="n">text</span> <span class="o">=</span> <span class="n">tok</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">skip_special_tokens</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">textwrap</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="mi">56</span><span class="p">))</span>
+</code></pre></figure>
+<figure class="output" data-listing="13"><figcaption><span class="output-label">Output</span> <span class="output-of">of Listing 13</span></figcaption><pre class="terminal"><code><span class="prompt">$</span> <span class="command">python3 sample2.py greedy</span>
+8 tokens, last ID 7
+&quot;Where Coffee Meets Community&quot;
+<span class="prompt">$</span> <span class="command">python3 sample2.py hot 0</span>
+10 tokens, last ID 7
+&quot;Brewed Beats for Comfort&quot;</code></pre></figure>
+<figure class="listing" id="listing-14" data-file="firststep.py"><figcaption><span class="listing-label">Listing 14</span> <span class="listing-file">firststep.py</span></figcaption><pre class="code"><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">load</span><span class="w"> </span><span class="kn">import</span> <span class="n">tok</span><span class="p">,</span> <span class="n">model</span>
+
+<span class="n">Q</span> <span class="o">=</span> <span class="s2">&quot;Write a one-line slogan for a coffee shop.&quot;</span>
+<span class="n">msgs</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">Q</span><span class="p">}]</span>
+<span class="n">ids</span> <span class="o">=</span> <span class="n">tok</span><span class="o">.</span><span class="n">apply_chat_template</span><span class="p">(</span>
+    <span class="n">msgs</span><span class="p">,</span> <span class="n">add_generation_prompt</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">tokenize</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">]</span>
+<span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="n">ids</span><span class="p">]))</span><span class="o">.</span><span class="n">logits</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">float</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">):</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">s</span> <span class="o">/</span> <span class="n">t</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">top</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">topk</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+    <span class="n">row</span> <span class="o">=</span> <span class="s2">&quot;  &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">tok</span><span class="o">.</span><span class="n">decode</span><span class="p">([</span><span class="nb">int</span><span class="p">(</span><span class="n">i</span><span class="p">)])</span><span class="si">!r}</span><span class="s2"> </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">q</span><span class="p">)</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2">&quot;</span>
+                    <span class="k">for</span> <span class="n">q</span><span class="p">,</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">top</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">top</span><span class="o">.</span><span class="n">indices</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;temperature </span><span class="si">{</span><span class="n">t</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">row</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></figure>
+<figure class="output" data-listing="14"><figcaption><span class="output-label">Output</span> <span class="output-of">of Listing 14</span></figcaption><pre class="terminal"><code><span class="prompt">$</span> <span class="command">python3 firststep.py</span>
+temperature 1.0: &#x27;&quot;&#x27; 62.06%  &#x27;&quot;S&#x27; 25.87%  &#x27;&quot;B&#x27; 2.12%
+temperature 0.1: &#x27;&quot;&#x27; 99.98%  &#x27;&quot;S&#x27; 0.02%  &#x27;&quot;B&#x27; 0.00%</code></pre></figure>
+<p><em>(Note that <code>pick.py</code>'s seeded draws and <code>sample2.py</code>'s seeded slogans reproduce identically on the same software stack; another Python or PyTorch version may draw different sequences for the same seed.)</em></p>
+</section><section class="section summary" id="put-it-together" data-map="none"><div class="sec-head"><h2><span class="sec-num">5</span><span class="sec-title">Put it together</span><a class="sec-anchor" href="#put-it-together" aria-label="Link to this section: Put it together">#</a></h2></div>
+<p>Between hitting Enter and reading an AI's reply, four steps run in sequence. A tokenizer cuts your text into reusable tokens, attaches leading spaces, adds a hidden start token, and passes only whole-number IDs to the model. One call to the model performs a fixed calculation that outputs one raw score for every token in its 65,536-piece vocabulary, repeating the exact same scores for the same input on the same laptop. Softmax, running outside the model, turns the gaps between those raw scores into positive probabilities adding up to 100 percent. An outer loop picks one token, appends it to the prompt, and calls the model again until the model predicts stop token ID 7 and the outer program halts. Different replies on a second ask come from that outer picking rule: greedy picking repeats the top token, sampling spins a weighted wheel by the chances, and temperature divides scores before softmax to sharpen or flatten the gaps without changing which token ranks first.</p>
+<p>What remains open is everything around and inside that fixed calculation: how missing hidden tokens, chat wrappers, or unread settings files can suddenly break a reply; how the model turns token IDs into meaning; and what sits inside the calculation itself.</p>
+</section><section class="section further-reading" id="further-reading" data-map="none"><div class="sec-head"><h2><span class="sec-title">Further reading</span><a class="sec-anchor" href="#further-reading" aria-label="Link to this section: Further reading">#</a></h2></div>
+<ul>
+<li><a rel="noopener" href="https://huggingface.co/LiquidAI/LFM2.5-230M">LiquidAI LFM2.5-230M model card</a>: primary repository for the pinned open model used throughout the real runs.</li>
+<li><a rel="noopener" href="https://pytorch.org/docs/stable/generated/torch.softmax.html">PyTorch <code>torch.softmax</code> documentation</a>: standard numerical implementation of softmax over raw scores.</li>
+<li><a rel="noopener" href="https://huggingface.co/docs/transformers/generation_strategies">Hugging Face Transformers: Generation strategies</a>: reference for greedy decoding, sampling, top-k filtering, and temperature scaling.</li>
+</ul></section><section class="cheat" id="cheat-sheet" aria-labelledby="cheat-sheet-h"><div class="cs-top"><div><p class="cs-kicker">Reference &middot; How an AI Writes a Reply</p><h2 class="cs-heading" id="cheat-sheet-h">Cheat sheet</h2></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 150" class="cs-whole" aria-hidden="true" focusable="false"><defs><filter id="cs-all-rough-ink" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="2" seed="17" result="fiber"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="fiber" scale="1.7" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter><pattern id="cs-all-pigment-grain" width="31" height="27" patternUnits="userSpaceOnUse"><path d="M3 6 l3 -1 M19 19 l4 -1" stroke="#f4f2ea" stroke-width="0.8" opacity="0.24"></path><path d="M12 15 l2 1 M27 4 l2 0" stroke="#111315" stroke-width="0.7" opacity="0.1"></path><circle cx="7" cy="22" r="0.7" fill="#c8321e" opacity="0.13"></circle><circle cx="25" cy="12" r="0.6" fill="#555b58" opacity="0.19"></circle></pattern><radialGradient id="cs-all-g-halo"><stop offset="0" stop-color="#ff7048" stop-opacity="0.55"></stop><stop offset="0.45" stop-color="#ff553d" stop-opacity="0.2"></stop><stop offset="1" stop-color="#ff553d" stop-opacity="0"></stop></radialGradient><radialGradient id="cs-all-g-led" cx="0.5" cy="0.62" r="0.62"><stop offset="0" stop-color="#fff6da"></stop><stop offset="0.28" stop-color="#ffcf94"></stop><stop offset="0.68" stop-color="#ff7048"></stop><stop offset="1" stop-color="#ff553d"></stop></radialGradient><radialGradient id="cs-all-g-lens" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#fdfdfd" stop-opacity="0.95"></stop><stop offset="0.7" stop-color="#d8dcd9" stop-opacity="0.8"></stop><stop offset="1" stop-color="#aeb3b0" stop-opacity="0.85"></stop></radialGradient><radialGradient id="cs-all-g-dark-card" cx="0.52" cy="0.46" r="0.75"><stop offset="0" stop-color="#271918"></stop><stop offset="0.66" stop-color="#111315"></stop></radialGradient><linearGradient id="cs-all-g-beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7048" stop-opacity="0.62"></stop><stop offset="0.6" stop-color="#ff553d" stop-opacity="0.2"></stop><stop offset="1" stop-color="#ff553d" stop-opacity="0"></stop></linearGradient></defs><g><defs><marker id="cs-all-map-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#555b58"></path></marker></defs><g transform="translate(14 56) scale(1)" opacity="1"><rect x="208" y="-10" width="324" height="62" rx="6" fill="none" stroke="#ff553d" stroke-width="1.4" stroke-dasharray="4 4"></rect><text x="212" y="-16" font-family="&#x27;IBM Plex Mono&#x27;, Menlo, Monaco, monospace" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#555b58">THE MODEL</text><g opacity="1" transform="translate(0 0)"><rect x="0" y="4" width="92" height="34" rx="4" fill="#ff553d" stroke="#ff553d" stroke-width="1.6"></rect><text x="46" y="26" font-family="&#x27;IBM Plex Mono&#x27;, Menlo, Monaco, monospace" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">TEXT</text></g><g opacity="1" transform="translate(0 0)"><path d="M94 21 H105" stroke="#555b58" stroke-width="1.6" marker-end="url(#cs-all-map-arrow)"></path><rect x="108" y="4" width="92" height="34" rx="4" fill="#ff553d" stroke="#ff553d" stroke-width="1.6"></rect><text x="154" y="26" font-family="&#x27;IBM Plex Mono&#x27;, Menlo, Monaco, monospace" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">TOKENS</text></g><g opacity="1" transform="translate(0 0)"><path d="M202 21 H213" stroke="#555b58" stroke-width="1.6" marker-end="url(#cs-all-map-arrow)"></path><rect x="216" y="4" width="92" height="34" rx="4" fill="#ff553d" stroke="#ff553d" stroke-width="1.6"></rect><text x="262" y="26" font-family="&#x27;IBM Plex Mono&#x27;, Menlo, Monaco, monospace" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">EMBED</text></g><g opacity="1" transform="translate(0 0)"><path d="M310 21 H321" stroke="#555b58" stroke-width="1.6" marker-end="url(#cs-all-map-arrow)"></path><rect x="324" y="4" width="92" height="34" rx="4" fill="#ff553d" stroke="#ff553d" stroke-width="1.6"></rect><text x="370" y="26" font-family="&#x27;IBM Plex Mono&#x27;, Menlo, Monaco, monospace" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">14 BLOCKS</text></g><g opacity="1" transform="translate(0 0)"><path d="M418 21 H429" stroke="#555b58" stroke-width="1.6" marker-end="url(#cs-all-map-arrow)"></path><rect x="432" y="4" width="92" height="34" rx="4" fill="#ff553d" stroke="#ff553d" stroke-width="1.6"></rect><text x="478" y="26" font-family="&#x27;IBM Plex Mono&#x27;, Menlo, Monaco, monospace" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">SCORES</text></g><g opacity="1" transform="translate(0 0)"><path d="M526 21 H537" stroke="#555b58" stroke-width="1.6" marker-end="url(#cs-all-map-arrow)"></path><rect x="540" y="4" width="92" height="34" rx="4" fill="#ff553d" stroke="#ff553d" stroke-width="1.6"></rect><text x="586" y="26" font-family="&#x27;IBM Plex Mono&#x27;, Menlo, Monaco, monospace" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">PICK</text></g><path opacity="1" d="M586 38 V60 H46 V42" fill="none" stroke="#ff553d" stroke-width="2.4" stroke-dasharray="5 4" marker-end="url(#cs-all-map-arrow)"></path><rect x="534" y="-44" width="104" height="26" rx="4" fill="#ff553d" stroke="#ff553d" stroke-width="1.4"></rect><text x="586" y="-26" font-family="&#x27;IBM Plex Mono&#x27;, Menlo, Monaco, monospace" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">SETTINGS</text><path d="M586 -18 V2" stroke="#555b58" stroke-width="1.4" stroke-dasharray="3 3"></path></g></g></svg></div><div class="cs-block"><p class="cs-label">Terms <span>&middot; 16 in this topic</span></p><dl class="cs-terms"><div class="cs-pair"><dt>model</dt><dd>A fixed calculation: token IDs go in, and one raw score for every possible next token comes out.</dd></div><div class="cs-pair"><dt>token</dt><dd>A small piece of text, often a word or part of one, that the model reads and writes one at a time.</dd></div><div class="cs-pair"><dt>probability</dt><dd>How likely a token is rated as the next one, from 0 to 1, shown here as a percent.</dd></div><div class="cs-pair"><dt>token id</dt><dd>The whole number that stands for one token. The model only ever sees these numbers, never the text.</dd></div><div class="cs-pair"><dt>tokenizer</dt><dd>The program that splits text into tokens and turns them into token IDs, and back again.</dd></div><div class="cs-pair"><dt>start token</dt><dd>A hidden token, ID 1, placed before your text to mark the start of a sequence.</dd></div><div class="cs-pair"><dt>vocabulary</dt><dd>Every token the model can score: 65,536 of them for this model.</dd></div><div class="cs-pair"><dt>scores</dt><dd>The raw numbers the model gives every possible next token, also called logits.</dd></div><div class="cs-pair"><dt>softmax</dt><dd>The step outside the model that turns raw scores into probabilities that are all positive and add up to one.</dd></div><div class="cs-pair"><dt>loop</dt><dd>Call the model, pick one token, add it to the end of the input, and call again, until a stop token appears.</dd></div><div class="cs-pair"><dt>stop token</dt><dd>The token that marks the end of a reply. Here it is ID 7, the end-of-turn marker. The outer program watches for it.</dd></div><div class="cs-pair"><dt>greedy</dt><dd>A picking rule that always takes the most probable next token.</dd></div><div class="cs-pair"><dt>sampling</dt><dd>A picking rule that draws the next token at random, weighted by its probability.</dd></div><div class="cs-pair"><dt>temperature</dt><dd>A number every score is divided by before softmax. Below 1, the top token gets even more of the probability. Above 1, the chances spread out.</dd></div><div class="cs-pair"><dt>top-k</dt><dd>A sampling rule that keeps only the k most probable tokens and draws from those.</dd></div><div class="cs-pair"><dt>seed</dt><dd>A starting number that fixes a program&#x27;s random draws, so a sampled run repeats on the same software.</dd></div></dl></div></section></article><script type="application/json" id="glossary">{"model": "A fixed calculation: token IDs go in, and one raw score for every possible next token comes out.", "token": "A small piece of text, often a word or part of one, that the model reads and writes one at a time.", "probability": "How likely a token is rated as the next one, from 0 to 1, shown here as a percent.", "token id": "The whole number that stands for one token. The model only ever sees these numbers, never the text.", "tokenizer": "The program that splits text into tokens and turns them into token IDs, and back again.", "start token": "A hidden token, ID 1, placed before your text to mark the start of a sequence.", "vocabulary": "Every token the model can score: 65,536 of them for this model.", "scores": "The raw numbers the model gives every possible next token, also called logits.", "softmax": "The step outside the model that turns raw scores into probabilities that are all positive and add up to one.", "loop": "Call the model, pick one token, add it to the end of the input, and call again, until a stop token appears.", "stop token": "The token that marks the end of a reply. Here it is ID 7, the end-of-turn marker. The outer program watches for it.", "greedy": "A picking rule that always takes the most probable next token.", "sampling": "A picking rule that draws the next token at random, weighted by its probability.", "temperature": "A number every score is divided by before softmax. Below 1, the top token gets even more of the probability. Above 1, the chances spread out.", "top-k": "A sampling rule that keeps only the k most probable tokens and draws from those.", "seed": "A starting number that fixes a program's random draws, so a sampled run repeats on the same software."}</script><script type="application/json" id="chapter-profile">{}</script></div></div></div>
+<aside class="join" aria-label="Community"><p class="join-text"><strong>Questions about this topic?</strong> Join the Hackers in the Loop Discord to discuss it, ask questions, and learn alongside the rest of the community.</p><a class="join-btn" href="https://discord.gg/3Qs2uejUf9" rel="noopener">Join the Discord <span aria-hidden="true">&rarr;</span></a></aside>
+<section class="related-topics" aria-labelledby="related-h"><h2 class="related-h" id="related-h">Keep learning</h2><ul class="related-grid"><li class="related-card"><a href="../why-ai-replies-go-weird/index.html"><span class="related-k">How AI Works &middot; 8 min · + In Code</span><span class="related-t">Why AI Replies Go Weird</span><span class="related-q">If the model&#x27;s learned numbers didn&#x27;t change, why did the exact same prompt suddenly break or double in length?</span></a></li><li class="related-card"><a href="../how-ai-knows-what-words-mean/index.html"><span class="related-k">How AI Works &middot; 11 min · + In Code</span><span class="related-t">How AI Knows What Words Mean</span><span class="related-q">If an AI only sees numbers, how does it know &quot;doctor&quot; means &quot;physician&quot; and &quot;Paris&quot; goes with &quot;France&quot;?</span></a></li><li class="related-card"><a href="../inside-an-ai-model/index.html"><span class="related-k">How AI Works &middot; 9 min · + In Code</span><span class="related-t">Inside an AI Model</span><span class="related-q">What is an AI model actually made of, where do its 230 million numbers live, and does chatting with it change them?</span></a></li></ul></section>
+<p class="pager-back"><a href="../../index.html">&larr; All topics</a></p>
+</div>
+</main>
+<footer class="foot"><div class="foot-in"><p><a href="../../index.html">Hackers in the Loop · Learn</a> &middot; <a href="../../llms.txt">llms.txt</a></p>
+<p class="foot-fonts">Set in Source Serif 4, Inter Tight, Inter and IBM Plex Mono (<a href="../../assets/fonts/README.txt">SIL Open Font License</a>).</p></div></footer>
+<script>(function(){var b=document.querySelector('.v2-menu-toggle'),n=document.getElementById('v2-menu');if(!b||!n)return;b.addEventListener('click',function(){var o=n.classList.toggle('is-open');b.setAttribute('aria-expanded',o);b.firstChild.textContent=o?'Close menu':'Menu';b.lastChild.textContent=o?'×':'+';});})();</script>
+</body>
+</html>

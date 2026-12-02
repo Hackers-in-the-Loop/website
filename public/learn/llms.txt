@@ -1,0 +1,50 @@
+# Hackers in the Loop · Learn
+
+> Short animated lessons built on real model runs, with structured study notes and downloadable guides, for anyone curious about AI, whether you write code or not.
+
+Canonical Hub: https://hackersintheloop.org/learn/
+
+## Collections
+
+- [How AI Works](https://hackersintheloop.org/learn/?collection=how-ai-works): Start here: how an AI turns a prompt into a reply, why replies go weird, how numbers capture meaning, what lives inside a model, how the KV cache works, and how precision trades size against accuracy. (7 topics)
+- [Model Internals](https://hackersintheloop.org/learn/?collection=model-internals): Inside the running model: tensors, learned weights, KV cache state, and the matrix multiplications repeated in every block. (3 topics)
+- [Math from Zero](https://hackersintheloop.org/learn/?collection=math-from-zero): Plain-language explanations of dot products, matrices, and model arithmetic built from scratch on real runs. (1 topic)
+- [Compression & Quantization](https://hackersintheloop.org/learn/?collection=compression-and-quantization): Number formats, rounding tradeoffs, pruning, and making smaller models smarter. (2 topics)
+
+## Topics
+
+- [How an AI Writes a Reply](https://hackersintheloop.org/learn/topics/how-an-ai-writes-a-reply/): What actually happens between hitting Enter and seeing an AI's reply, and why does it give a different answer the second time? An AI model never outputs an answer. A tokenizer turns your text into numbered pieces, the model assigns a raw score to every possible next piece, softmax turns score gaps into chances, and an outer program loops one piece at a time using a picking rule until it sees a stop token.
+  - Study notes (Markdown): https://hackersintheloop.org/learn/topics/how-an-ai-writes-a-reply/notes.md
+  - YouTube video: https://www.youtube.com/watch?v=plLLBq09NQY
+  - In Code video: https://www.youtube.com/watch?v=X3k9aeX1J5Y
+  - Key terms: model, token, tokenizer, token id, start token, vocabulary, scores, softmax
+- [Why AI Replies Go Weird](https://hackersintheloop.org/learn/topics/why-ai-replies-go-weird/): If the model's learned numbers didn't change, why did the exact same prompt suddenly break or double in length? Around an AI model's frozen weights sits an unlearned shell: hidden start tokens, chat templates with turn markers, and shipped default settings. Dropping one invisible token, omitting turn markers, or missing an unread repetition penalty can wreck or double a reply without changing a single learned weight.
+  - Study notes (Markdown): https://hackersintheloop.org/learn/topics/why-ai-replies-go-weird/notes.md
+  - YouTube video: https://www.youtube.com/watch?v=bxzdxS4Gmgg
+  - In Code video: https://www.youtube.com/watch?v=DsHAr5fJFyE
+  - Key terms: parameters, token, token id, tokenizer, start token, special token, chat template, stop token
+- [How AI Knows What Words Mean](https://hackersintheloop.org/learn/topics/how-ai-knows-what-words-mean/): If an AI only sees numbers, how does it know "doctor" means "physician" and "Paris" goes with "France"? An AI turns each token ID into a learned list of 1,024 unnamed numbers so related words sit close together regardless of spelling, updates those lists by context across 14 blocks, and runs one repeated operation, the dot product, across all 83 weight matrices to score 65,536 next tokens.
+  - Study notes (Markdown): https://hackersintheloop.org/learn/topics/how-ai-knows-what-words-mean/notes.md
+  - YouTube video: https://www.youtube.com/watch?v=6vwvsVmgwtc
+  - In Code video: https://www.youtube.com/watch?v=3ss_6cK7FIo
+  - Key terms: token, token id, vocabulary, scores, vector, embedding, closeness, context
+- [Inside an AI Model](https://hackersintheloop.org/learn/topics/inside-an-ai-model/): What is an AI model actually made of, where do its 230 million numbers live, and does chatting with it change them? An AI model is a 14-block pipeline powered by 229.7 million frozen stored numbers. Nearly half sit in per-token feed-forward stages, nearly a third sit in one shared table used at both ends, attention takes only 8 percent, and chatting never changes a single weight: every call makes temporary activations that grow with your prompt and vanish when it finishes.
+  - Study notes (Markdown): https://hackersintheloop.org/learn/topics/inside-an-ai-model/notes.md
+  - YouTube video: https://www.youtube.com/watch?v=fZnxfQnZ7Fg
+  - In Code video: https://www.youtube.com/watch?v=WSoI1D377yQ
+  - Key terms: pipeline, embedding, block, mixer, conv, attention, feed-forward, residual connection
+- [How the KV Cache Works](https://hackersintheloop.org/learn/topics/how-the-kv-cache-works/): Why doesn't an AI re-read your entire chat for every word it types, and what happens when its saved memory gets mixed up? Because each token only looks backward, earlier work never changes as a reply grows. Saving that work in a cache cuts a 64-token reply from 3,360 tokens processed down to 84 without changing a single word, yet attention memory grows with every token and mixing two chats' caches makes Spain answer Paris.
+  - Study notes (Markdown): https://hackersintheloop.org/learn/topics/how-the-kv-cache-works/notes.md
+  - YouTube video: https://www.youtube.com/watch?v=O4H1uAj3kAM
+  - In Code video: https://www.youtube.com/watch?v=EttVD2AXgPc
+  - Key terms: parameters, token, loop, state, cache, kv cache, attention, conv
+- [Size vs. Accuracy](https://hackersintheloop.org/learn/topics/size-vs-accuracy/): The same AI model takes 919 MB, 459 MB, or 230 MB. Why not always use the smallest, and what do smaller versions actually lose? Fewer bytes per weight shrink a model file directly, but the distinct values each number can hold collapse far faster, turning close word scores into ties and breaking naive one-byte storage.
+  - Study notes (Markdown): https://hackersintheloop.org/learn/topics/size-vs-accuracy/notes.md
+  - YouTube video: https://www.youtube.com/watch?v=pC35mk8Wuqo
+  - In Code video: https://www.youtube.com/watch?v=lAnC7XlGjYE
+  - Key terms: parameters, number format, token, scores, bit, byte, step, range
+- [bfloat16 vs. float16](https://hackersintheloop.org/learn/topics/bfloat16-vs-float16/): If float16 is the exact same size as bfloat16 and matched 21 of 21 replies with 8x finer steps, why do modern AI models use bfloat16 instead? Both float16 and bfloat16 use 16 bits per number, but float16 spends its budget on finer digits (stopping at 65,504 and zeroing tiny values) while bfloat16 keeps float32's huge range so training avoids loss scaling.
+  - Study notes (Markdown): https://hackersintheloop.org/learn/topics/bfloat16-vs-float16/notes.md
+  - YouTube video: https://www.youtube.com/watch?v=oVCFoFab_FM
+  - In Code video: https://www.youtube.com/watch?v=i3Dg3yAOHzk
+  - Key terms: floating point, bfloat16, float16, float32, significant digits, step, range, infinity

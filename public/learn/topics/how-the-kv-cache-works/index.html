@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the KV Cache Works · Hackers in the Loop · Learn</title>
+<meta name="description" content="Because each token only looks backward, earlier work never changes as a reply grows. Saving that work in a cache cuts a 64-token reply from 3,360 tokens processed down to 84 without changing a single word, yet attention memory grows with every token and mixing two chats&#x27; caches makes Spain answer Paris.">
+<link rel="canonical" href="https://hackersintheloop.org/learn/topics/how-the-kv-cache-works/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How the KV Cache Works · Hackers in the Loop · Learn">
+<meta property="og:description" content="Because each token only looks backward, earlier work never changes as a reply grows. Saving that work in a cache cuts a 64-token reply from 3,360 tokens processed down to 84 without changing a single word, yet attention memory grows with every token and mixing two chats&#x27; caches makes Spain answer Paris.">
+<meta property="og:site_name" content="Hackers in the Loop · Learn">
+<meta name="twitter:title" content="How the KV Cache Works · Hackers in the Loop · Learn">
+<meta name="twitter:description" content="Because each token only looks backward, earlier work never changes as a reply grows. Saving that work in a cache cuts a 64-token reply from 3,360 tokens processed down to 84 without changing a single word, yet attention memory grows with every token and mixing two chats&#x27; caches makes Spain answer Paris.">
+<meta property="og:url" content="https://hackersintheloop.org/learn/topics/how-the-kv-cache-works/">
+<meta property="og:image" content="https://hackersintheloop.org/learn/topics/how-the-kv-cache-works/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How the KV Cache Works · Hackers in the Loop · Learn, from Hackers in the Loop">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://hackersintheloop.org/learn/topics/how-the-kv-cache-works/og.png">
+<link rel="alternate" type="text/markdown" href="notes.md" title="Study notes (Markdown)">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["LearningResource","TechArticle"],"@id":"https://hackersintheloop.org/learn/topics/how-the-kv-cache-works/#resource","name":"How the KV Cache Works","headline":"How the KV Cache Works","description":"Because each token only looks backward, earlier work never changes as a reply grows. Saving that work in a cache cuts a 64-token reply from 3,360 tokens processed down to 84 without changing a single word, yet attention memory grows with every token and mixing two chats' caches makes Spain answer Paris.","url":"https://hackersintheloop.org/learn/topics/how-the-kv-cache-works/","inLanguage":"en","isAccessibleForFree":true,"educationalLevel":"Beginner to Intermediate","learningResourceType":"Video Lesson and Study Guide","author":{"@type":"Organization","name":"Hackers in the Loop","url":"https://hackersintheloop.org"},"publisher":{"@type":"Organization","name":"Hackers in the Loop","url":"https://hackersintheloop.org"},"keywords":["How AI Works","parameters","token","loop","state","cache","kv cache","attention","conv","keys and values","conv state"],"teaches":["In a causal language model, each token only looks at itself and earlier tokens, never forward, so appending a new word leaves all earlier work valid.","Saving earlier work in a cache lets the model process 1 new token per step instead of re-reading the whole prompt: over 64 steps on LFM2.5-230M, the cache cuts tokens processed from 3,360 down to 84 (40x fewer tokens) for the exact same 64-token reply.","What a block saves depends on how far back it looks: attention blocks keep keys and values for every token seen so far (growing 21 to 28 over an 8-token reply, and surpassing 61 million numbers at 10,000 tokens), while conv blocks keep a fixed 3-position window (24,576 numbers regardless of length).","Once cached, the model never re-reads earlier words; the cache stands in for the entire earlier conversation. Passing Spain's last token with France's cache returns 'Paris' at 95.22 percent with France's exact probabilities.","Every number in a running AI model falls into one of three lifetimes: frozen weights (shared across all chats), temporary activations (one call, then dropped), and cache (one conversation, always started empty)."],"dateModified":"2026-11-29","image":"https://hackersintheloop.org/learn/topics/how-the-kv-cache-works/og.png"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Learn","item":"https://hackersintheloop.org/learn/"},{"@type":"ListItem","position":2,"name":"How AI Works","item":"https://hackersintheloop.org/learn/?collection=how-ai-works"},{"@type":"ListItem","position":3,"name":"How the KV Cache Works","item":"https://hackersintheloop.org/learn/topics/how-the-kv-cache-works/"}]},{"@type":"ItemList","name":"How the KV Cache Works: Video Lessons","numberOfItems":2,"itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"VideoObject","name":"How the KV Cache Works","description":"Because each token only looks backward, earlier work never changes as a reply grows. Saving that work in a cache cuts a 64-token reply from 3,360 tokens processed down to 84 without changing a single word, yet attention memory grows with every token and mixing two chats' caches makes Spain answer Paris.","thumbnailUrl":"https://i.ytimg.com/vi/O4H1uAj3kAM/hqdefault.jpg","embedUrl":"https://www.youtube-nocookie.com/embed/O4H1uAj3kAM","contentUrl":"https://www.youtube.com/watch?v=O4H1uAj3kAM","uploadDate":"2026-11-29","duration":"PT7M27S","hasPart":[{"@type":"Clip","name":"Spain to Paris, and the forty-times shortcut","startOffset":0,"url":"https://www.youtube.com/watch?v=O4H1uAj3kAM&t=0s"},{"@type":"Clip","name":"Why earlier work never changes","startOffset":74,"url":"https://www.youtube.com/watch?v=O4H1uAj3kAM&t=74s"},{"@type":"Clip","name":"Why attention memory grows (and conv stays at three)","startOffset":190,"url":"https://www.youtube.com/watch?v=O4H1uAj3kAM&t=190s"},{"@type":"Clip","name":"Why every chat needs its own cache","startOffset":325,"url":"https://www.youtube.com/watch?v=O4H1uAj3kAM&t=325s"}]}},{"@type":"ListItem","position":2,"item":{"@type":"VideoObject","name":"In code: Passing past_key_values and reproducing the stale-cache bug","description":"In Python and PyTorch, passing `past_key_values` with one new token per step drops 64-step token volume from 3,360 to 84, exposes growing attention key shapes against fixed conv states, and reproduces the Spain-to-Paris stale-cache bug in five lines.","thumbnailUrl":"https://i.ytimg.com/vi/EttVD2AXgPc/hqdefault.jpg","embedUrl":"https://www.youtube-nocookie.com/embed/EttVD2AXgPc","contentUrl":"https://www.youtube.com/watch?v=EttVD2AXgPc","uploadDate":"2026-11-29","duration":"PT2M12S"}}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why doesn't an AI re-read your entire chat for every word it types, and what happens when its saved memory gets mixed up?","acceptedAnswer":{"@type":"Answer","text":"Because each token only looks backward, earlier work never changes as a reply grows. Saving that work in a cache cuts a 64-token reply from 3,360 tokens processed down to 84 without changing a single word, yet attention memory grows with every token and mixing two chats' caches makes Spain answer Paris."}},{"@type":"Question","name":"What does \"parameters\" mean in an AI model?","acceptedAnswer":{"@type":"Answer","text":"The model's learned numbers, also called weights. Training sets them. Running the model only reads them."}},{"@type":"Question","name":"What does \"token\" mean in an AI model?","acceptedAnswer":{"@type":"Answer","text":"A small piece of text, often a word or part of one, that the model reads and writes one at a time."}},{"@type":"Question","name":"What does \"loop\" mean in an AI model?","acceptedAnswer":{"@type":"Answer","text":"Call the model, pick one token, add it to the end of the input, and call again, until a stop token appears."}},{"@type":"Question","name":"What does \"state\" mean in an AI model?","acceptedAnswer":{"@type":"Answer","text":"Data a running model carries from one call to the next, such as its saved conversation memory."}},{"@type":"Question","name":"What does \"cache\" mean in an AI model?","acceptedAnswer":{"@type":"Answer","text":"Saved earlier work a model keeps between steps of one reply, so earlier tokens are not recomputed. It belongs to one conversation."}}]}]}</script>
+<meta name="theme-color" content="#f6f4ed">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+<link rel="stylesheet" href="/learn/assets/site-header.css">
+<script src="https://cdn.usefathom.com/script.js" data-site="URCZBLKK" defer=""></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="v2-header"><div class="v2-wrap v2-header-inner"><a class="v2-brand" aria-label="Hackers in the Loop home" href="/"><img src="/brand/hack-badge-static.svg" alt="HACK" width="52" height="52"/><span>Hackers<br/>in the Loop</span></a><button class="v2-menu-toggle" aria-expanded="false" aria-controls="v2-menu">Menu<span aria-hidden="true">+</span></button><nav class="v2-nav" id="v2-menu" aria-label="Primary navigation"><a href="/">Home</a><a href="/why">Why?</a><a href="/lab">Lab</a><a href="/projects">Projects</a><a href="/learn/" aria-current="page">Learn</a><a href="/community">Community</a><a class="v2-mobile-connect" href="/community">Join community →</a></nav><div class="v2-header-connect"><a class="v2-button v2-button--primary" href="/community">Join community →</a></div></div></header>
+<header class="bar"><div class="bar-in"><a class="home" href="https://hackersintheloop.org"><span aria-hidden="true">&larr;</span> Hackers in the Loop</a><a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true"></span>Hackers in the Loop · Learn</a><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../../index.html?collection=how-ai-works">How AI Works</a></li><li aria-current="page">How the KV Cache Works</li></ol></nav></div></header>
+<main id="main">
+<div class="topic-page topic-page-top">
+<header class="topic-head">
+<div class="topic-tags"><a class="tag-pill" href="../../index.html?collection=how-ai-works">How AI Works</a><a class="tag-pill" href="../../index.html?collection=model-internals">Model Internals</a></div>
+<h1 class="ch-title">How the KV Cache Works</h1>
+<p class="topic-question">Why doesn&#x27;t an AI re-read your entire chat for every word it types, and what happens when its saved memory gets mixed up?</p>
+<p class="ch-meta"><span>7 min · + In Code</span> <span aria-hidden="true">&middot;</span> <span>Full written guide</span> <span aria-hidden="true">&middot;</span> <span>PDF available</span> <span aria-hidden="true">&middot;</span> <span>Updated <time datetime="2026-11-29">29 November 2026</time></span></p>
+<div class="ch-actions"><a class="btn" href="https://www.youtube.com/watch?v=O4H1uAj3kAM" rel="noopener"><span class="btn-icon" aria-hidden="true">&#9654;</span>Watch on YouTube</a><a class="btn btn-secondary" href="T-how-the-kv-cache-works.pdf" download><span class="btn-icon" aria-hidden="true">&darr;</span>Download PDF</a><a class="btn btn-ghost" href="notes.md">Study notes (.md)</a></div>
+</header>
+</div>
+<nav class="lanes-switch" aria-label="Ways to learn this topic"><div class="lanes-in"><a href="#watch" data-lane-tab="watch" class="on" aria-current="true"><span class="lane-k">Watch</span><span class="lane-sub">7 min · + In Code</span></a><a href="#read" data-lane-tab="read"><span class="lane-k">Read</span><span class="lane-sub">Full guide &amp; code</span></a><p class="lanes-note">Watch the lessons and study notes first, or switch to Read for the full written guide.</p></div></nav>
+<div class="topic-page">
+<section class="lane lane-watch" id="watch" data-lane="watch" aria-label="Watch lessons"><div class="player-layout player-master" data-player="master" data-master-prefix="Chapter" data-master-yt="O4H1uAj3kAM" data-master-poster="poster.jpg" data-master-title="How the KV Cache Works" data-master-sub="4 chapters &amp;middot; 7:27" data-incode-yt="EttVD2AXgPc" data-incode-poster="in-code-poster.jpg" data-incode-title="In code: Passing past_key_values and reproducing the stale-cache bug" data-incode-sub="1 chapter &amp;middot; 2:12"><div class="player-stage"><div class="track-switch" role="tablist" aria-label="Video tracks"><button type="button" class="track-tab on" role="tab" aria-selected="true" data-track-tab="master">Full Lesson <span class="track-tab-dur">7:27</span></button><button type="button" class="track-tab" role="tab" aria-selected="false" data-track-tab="in-code">In Code <span class="track-tab-dur">2:12</span></button></div><div class="stage-frame" data-stage-media><a class="yt stage-yt" href="https://www.youtube.com/watch?v=O4H1uAj3kAM" rel="noopener" data-yt="O4H1uAj3kAM" data-title="How the KV Cache Works" data-poster="poster.jpg"><img src="poster.jpg" alt="" loading="eager" width="480" height="360"><span class="yt-play yt-play-lg" aria-hidden="true"></span><span class="vh">Play the video: How the KV Cache Works</span></a></div><div class="stage-meta"><p class="stage-kicker"><span data-stage-label>Chapter &middot; 00:00</span> <span class="stage-dur" data-stage-dur>1:14</span> <span class="badge badge-incode" data-stage-incode hidden>In code</span></p><h2 class="stage-title" data-stage-title>Spain to Paris, and the forty-times shortcut</h2><p class="stage-summary" data-stage-summary>Mixing up saved conversation memory made a real model answer Paris (95%) when asked about Spain, exposing the KV cache shortcut that cuts a 64-token reply from 3,360 tokens processed down to 84.</p><div class="stage-bar"><div class="stage-navs"><button type="button" class="stage-nav" data-chapter-prev disabled>&larr; Prev chapter</button><button type="button" class="stage-nav stage-next" data-chapter-next>Next chapter &rarr;</button></div><a class="stage-ext" data-stage-ext href="https://www.youtube.com/watch?v=O4H1uAj3kAM" rel="noopener">Open on YouTube &nearr;</a></div></div></div><aside class="playlist-rail chapter-rail" aria-label="Video chapters"><div class="rail-head"><p class="rail-k" data-rail-k>Chapters</p><p class="rail-sub" data-rail-sub>4 chapters &middot; 7:27</p></div><ol class="playlist-items" data-chapter-list="master"><li class="playlist-item active" id="t-how-the-kv-cache-works-intro"><button type="button" class="playlist-btn chapter-rail-btn" aria-current="true" data-track="master" data-chapter-idx="0" data-seek="0.0" data-end="74.0" data-lesson-key="t-how-the-kv-cache-works-intro" data-title="Spain to Paris, and the forty-times shortcut" data-summary="Mixing up saved conversation memory made a real model answer Paris (95%) when asked about Spain, exposing the KV cache shortcut that cuts a 64-token reply from 3,360 tokens processed down to 84." data-label="00:00" data-duration="1:14"><span class="rail-num">00:00</span><span class="rail-title">Spain to Paris, and the forty-times shortcut</span><span class="rail-dur">1:14</span></button></li><li class="playlist-item" id="t-how-the-kv-cache-works-redo-vs-remember"><button type="button" class="playlist-btn chapter-rail-btn" data-track="master" data-chapter-idx="1" data-seek="74.0" data-end="190.458" data-lesson-key="t-how-the-kv-cache-works-redo-vs-remember" data-title="Why earlier work never changes" data-summary="Because each token in a causal language model only looks backward at itself and earlier tokens, appending a new word never changes earlier work, letting a cached reply send 84 tokens instead of 3,360 for the exact same 64-token reply." data-label="01:14" data-duration="1:55"><span class="rail-num">01:14</span><span class="rail-title">Why earlier work never changes</span><span class="rail-dur">1:55</span></button></li><li class="playlist-item" id="t-how-the-kv-cache-works-growing-vs-fixed"><button type="button" class="playlist-btn chapter-rail-btn" data-track="master" data-chapter-idx="2" data-seek="190.458" data-end="325.917" data-lesson-key="t-how-the-kv-cache-works-growing-vs-fixed" data-title="Why attention memory grows (and conv stays at three)" data-summary="What a block must save depends on how far back it looks: attention blocks look back at every earlier token and grow their keys and values every step (21 to 28, surpassing 61 million numbers at 10,000 tokens), while conv blocks only look back two tokens and keep a fixed window of 3." data-label="03:10" data-duration="2:14"><span class="rail-num">03:10</span><span class="rail-title">Why attention memory grows (and conv stays at three)</span><span class="rail-dur">2:14</span></button></li><li class="playlist-item" id="t-how-the-kv-cache-works-wrong-cache"><button type="button" class="playlist-btn chapter-rail-btn" data-track="master" data-chapter-idx="3" data-seek="325.917" data-end="446.75" data-lesson-key="t-how-the-kv-cache-works-wrong-cache" data-title="Why every chat needs its own cache" data-summary="Because the cache stands in for every earlier word in the conversation, handing Spain&#x27;s last token to France&#x27;s cache answers Paris (95%) with France&#x27;s exact probabilities, uniting the three lifetimes inside a running model: weights (shared), activations (one call), and cache (one conversation)." data-label="05:25" data-duration="1:59"><span class="rail-num">05:25</span><span class="rail-title">Why every chat needs its own cache</span><span class="rail-dur">1:59</span></button></li></ol><ol class="playlist-items" data-chapter-list="in-code" hidden><li class="playlist-item active" id="t-how-the-kv-cache-works-in-code-kv-cache"><button type="button" class="playlist-btn chapter-rail-btn" aria-current="true" data-track="in-code" data-chapter-idx="0" data-seek="0.0" data-end="132.139" data-lesson-key="t-how-the-kv-cache-works-in-code-kv-cache" data-title="In code: Passing past_key_values and reproducing the stale-cache bug" data-summary="In Python and PyTorch, passing `past_key_values` with one new token per step drops 64-step token volume from 3,360 to 84, exposes growing attention key shapes against fixed conv states, and reproduces the Spain-to-Paris stale-cache bug in five lines." data-label="00:00" data-duration="2:12"><span class="rail-num">00:00</span><span class="rail-title">In code: Passing past_key_values and reproducing the stale-cache bug</span><span class="rail-dur">2:12</span></button></li></ol></aside></div><div class="watch-notes"><section class="aeo-card" aria-labelledby="core-q-h"><p class="aeo-k">Core question</p><h2 class="aeo-q" id="core-q-h">Why doesn&#x27;t an AI re-read your entire chat for every word it types, and what happens when its saved memory gets mixed up?</h2><p class="aeo-a">Because each token only looks backward, earlier work never changes as a reply grows. Saving that work in a cache cuts a 64-token reply from 3,360 tokens processed down to 84 without changing a single word, yet attention memory grows with every token and mixing two chats&#x27; caches makes Spain answer Paris.</p></section><section class="notes-block takeaways" aria-labelledby="takeaways-h"><h2 class="notes-h" id="takeaways-h">Key takeaways</h2><ol class="takeaway-list"><li>In a causal language model, each token only looks at itself and earlier tokens, never forward, so appending a new word leaves all earlier work valid.</li><li>Saving earlier work in a cache lets the model process 1 new token per step instead of re-reading the whole prompt: over 64 steps on LFM2.5-230M, the cache cuts tokens processed from 3,360 down to 84 (40x fewer tokens) for the exact same 64-token reply.</li><li>What a block saves depends on how far back it looks: attention blocks keep keys and values for every token seen so far (growing 21 to 28 over an 8-token reply, and surpassing 61 million numbers at 10,000 tokens), while conv blocks keep a fixed 3-position window (24,576 numbers regardless of length).</li><li>Once cached, the model never re-reads earlier words; the cache stands in for the entire earlier conversation. Passing Spain&#x27;s last token with France&#x27;s cache returns &#x27;Paris&#x27; at 95.22 percent with France&#x27;s exact probabilities.</li><li>Every number in a running AI model falls into one of three lifetimes: frozen weights (shared across all chats), temporary activations (one call, then dropped), and cache (one conversation, always started empty).</li></ol></section><section class="notes-block study-notes" id="study-notes" aria-labelledby="notes-h"><div class="notes-head"><h2 class="notes-h" id="notes-h">Study notes</h2><a class="notes-md-link" href="notes.md">Plain Markdown (notes.md) &darr;</a></div><ol class="notes-list"><li class="note-item"><div class="note-top"><span class="note-k">Intro</span></div><h3 class="note-title">Spain to Paris, and the forty-times shortcut</h3><p class="note-summary">Mixing up saved conversation memory made a real model answer Paris (95%) when asked about Spain, exposing the KV cache shortcut that cuts a 64-token reply from 3,360 tokens processed down to 84.</p><p class="note-hook">We asked a real AI model about Spain and it answered Paris at 95 percent, because of the shortcut that trims a 64-token reply from 3,360 tokens processed down to 84.</p><p class="note-links"><a class="note-jump" href="#watch" data-master-track="master" data-master-seek="0.0">Jump to 00:00 &uarr;</a><a class="note-ext" href="https://www.youtube.com/watch?v=O4H1uAj3kAM" rel="noopener">YouTube &nearr;</a></p></li><li class="note-item"><div class="note-top"><span class="note-k">Lesson 1</span></div><h3 class="note-title">Why earlier work never changes</h3><p class="note-summary">Because each token in a causal language model only looks backward at itself and earlier tokens, appending a new word never changes earlier work, letting a cached reply send 84 tokens instead of 3,360 for the exact same 64-token reply.</p><p class="note-hook">Re-reading everything pushed 3,360 tokens through a real model; saving the cache pushed 84 tokens and wrote the exact same 64 tokens.</p><p class="note-links"><a class="note-jump" href="#watch" data-master-track="master" data-master-seek="74.0">Jump to 01:14 &uarr;</a><a class="note-ext" href="https://www.youtube.com/watch?v=O4H1uAj3kAM&t=74s" rel="noopener">YouTube &nearr;</a></p></li><li class="note-item"><div class="note-top"><span class="note-k">Lesson 2</span></div><h3 class="note-title">Why attention memory grows (and conv stays at three)</h3><p class="note-summary">What a block must save depends on how far back it looks: attention blocks look back at every earlier token and grow their keys and values every step (21 to 28, surpassing 61 million numbers at 10,000 tokens), while conv blocks only look back two tokens and keep a fixed window of 3.</p><p class="note-hook">Over one 8-token reply, attention memory grew from 21 tokens to 28 while conv memory stayed locked at 3; at 10,000 tokens, attention alone tops 61 million numbers.</p><p class="note-links"><a class="note-jump" href="#watch" data-master-track="master" data-master-seek="190.458">Jump to 03:10 &uarr;</a><a class="note-ext" href="https://www.youtube.com/watch?v=O4H1uAj3kAM&t=190s" rel="noopener">YouTube &nearr;</a></p></li><li class="note-item"><div class="note-top"><span class="note-k">Lesson 3</span></div><h3 class="note-title">Why every chat needs its own cache</h3><p class="note-summary">Because the cache stands in for every earlier word in the conversation, handing Spain&#x27;s last token to France&#x27;s cache answers Paris (95%) with France&#x27;s exact probabilities, uniting the three lifetimes inside a running model: weights (shared), activations (one call), and cache (one conversation).</p><p class="note-hook">Hand Spain&#x27;s final word &quot;is&quot; to a cache built from France&#x27;s first five tokens, and the model answers Paris at 95 percent with France&#x27;s exact probabilities.</p><p class="note-links"><a class="note-jump" href="#watch" data-master-track="master" data-master-seek="325.917">Jump to 05:25 &uarr;</a><a class="note-ext" href="https://www.youtube.com/watch?v=O4H1uAj3kAM&t=325s" rel="noopener">YouTube &nearr;</a></p></li><li class="note-item"><div class="note-top"><span class="note-k">Lesson 4</span><span class="pill-incode">In code</span></div><h3 class="note-title">In code: Passing past_key_values and reproducing the stale-cache bug</h3><p class="note-summary">In Python and PyTorch, passing <code>past_key_values</code> with one new token per step drops 64-step token volume from 3,360 to 84, exposes growing attention key shapes against fixed conv states, and reproduces the Spain-to-Paris stale-cache bug in five lines.</p><p class="note-hook">Pass <code>past_key_values</code> back with a single token to drop 3,360 processed tokens to 84, or hand France&#x27;s cache to Spain&#x27;s last token to reproduce Paris in five lines.</p><p class="note-links"><a class="note-jump" href="#watch" data-master-track="in-code" data-master-seek="0.0">Watch In Code &uarr;</a><a class="note-ext" href="https://www.youtube.com/watch?v=EttVD2AXgPc" rel="noopener">YouTube &nearr;</a></p></li></ol></section><section class="notes-block topic-glossary" id="key-terms" aria-labelledby="terms-h"><h2 class="notes-h" id="terms-h">Key terms <span>&middot; 11 plain-language definitions</span></h2><dl class="cs-terms"><div class="cs-pair"><dt>parameters</dt><dd>The model&#x27;s learned numbers, also called weights. Training sets them. Running the model only reads them.</dd></div><div class="cs-pair"><dt>token</dt><dd>A small piece of text, often a word or part of one, that the model reads and writes one at a time.</dd></div><div class="cs-pair"><dt>loop</dt><dd>Call the model, pick one token, add it to the end of the input, and call again, until a stop token appears.</dd></div><div class="cs-pair"><dt>state</dt><dd>Data a running model carries from one call to the next, such as its saved conversation memory.</dd></div><div class="cs-pair"><dt>cache</dt><dd>Saved earlier work a model keeps between steps of one reply, so earlier tokens are not recomputed. It belongs to one conversation.</dd></div><div class="cs-pair"><dt>kv cache</dt><dd>The key-value cache kept by attention blocks for every token seen so far, growing by one token at every step.</dd></div><div class="cs-pair"><dt>attention</dt><dd>A mixer that lets each token pull information from every earlier token, weighted by content.</dd></div><div class="cs-pair"><dt>conv</dt><dd>A mixer that blends each token with the two tokens just before it (short for convolution).</dd></div><div class="cs-pair"><dt>keys and values</dt><dd>The two summaries an attention block saves for every token so far, so each new token can look back at them.</dd></div><div class="cs-pair"><dt>conv state</dt><dd>The fixed three-position window a conv block keeps between calls, holding the numbers it blends next.</dd></div><div class="cs-pair"><dt>activation</dt><dd>Temporary scratchpad numbers the model computes during one call, such as a block&#x27;s output. Made fresh each call, then dropped.</dd></div></dl></section></div></section>
+<div class="lane lane-read" id="read" data-lane="read"><h2 class="lane-title vh">Read the full guide</h2><div class="read-grid"><nav class="toc-side" aria-label="Sections"><p class="toc-k">In this guide</p><ol><li><a href="#why-earlier-work-never-changes"><span class="toc-num">1</span>Why earlier work never changes</a></li><li><a href="#why-attention-memory-grows-and-conv-stays-at-three"><span class="toc-num">2</span>Why attention memory grows (and conv stays at three)</a></li><li><a href="#why-every-chat-needs-its-own-cache"><span class="toc-num">3</span>Why every chat needs its own cache</a></li><li><a href="#put-it-together"><span class="toc-num">4</span>Put it together</a></li><li><a href="#cheat-sheet"><span class="toc-num"></span>Cheat sheet</a></li></ol></nav><div class="read-col"><details class="toc-inline"><summary>Sections</summary><ol><li><a href="#why-earlier-work-never-changes"><span class="toc-num">1</span>Why earlier work never changes</a></li><li><a href="#why-attention-memory-grows-and-conv-stays-at-three"><span class="toc-num">2</span>Why attention memory grows (and conv stays at three)</a></li><li><a href="#why-every-chat-needs-its-own-cache"><span class="toc-num">3</span>Why every chat needs its own cache</a></li><li><a href="#put-it-together"><span class="toc-num">4</span>Put it together</a></li><li><a href="#cheat-sheet"><span class="toc-num"></span>Cheat sheet</a></li></ol></details><article class="chapter" data-chapter="" data-chapter-id="T-how-the-kv-cache-works" data-label="Topic" data-chapter-title="How the KV Cache Works"><div class="chapter-intro"><p>We asked a real open AI model on a laptop, LiquidAI's LFM2.5-230M, to complete <code>The capital of Spain is</code>, and it answered <code>'&nbsp;Paris'</code> with a 95.22 percent probability. Nothing was wrong with its learned weights. When we sent the full Spain prompt cleanly, the exact same model answered <code>'&nbsp;Madrid'</code> at 93.66 percent.</p>
+<p>What went wrong was the model's saved conversation memory, called its <span class="term-wrap"><dfn class="term" data-term="kv cache" data-def="The key-value cache kept by attention blocks for every token seen so far, growing by one token at every step." tabindex="0" aria-describedby="term-kv-cache">KV cache</dfn><span class="term-card" role="tooltip" id="term-kv-cache"><span class="term-k">Term</span> <span class="term-word">kv cache</span><span class="term-def">The key-value cache kept by attention blocks for every token seen so far, growing by one token at every step.</span></span></span> (the key-value cache kept by attention blocks for every token seen so far, growing by one token at every step). That shortcut exists for a big practical reason. Writing a 64-piece reply from a 21-piece prompt by re-reading everything on every step pushed <strong>3,360 tokens</strong> through LFM2.5-230M. Saving earlier work in a <span class="term-wrap"><dfn class="term" data-term="cache" data-def="Saved earlier work a model keeps between steps of one reply, so earlier tokens are not recomputed. It belongs to one conversation." tabindex="0" aria-describedby="term-cache">cache</dfn><span class="term-card" role="tooltip" id="term-cache"><span class="term-k">Term</span> <span class="term-word">cache</span><span class="term-def">Saved earlier work a model keeps between steps of one reply, so earlier tokens are not recomputed. It belongs to one conversation.</span></span></span> (saved earlier work a model keeps between steps of one reply, so earlier tokens are not recomputed; it belongs to one conversation) pushed only <strong>84 tokens</strong> through the model, forty times fewer tokens, and produced the exact same 64-token reply.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Real run on LFM2.5-230M</th>
+<th>What happened</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>64-token reply without cache</td>
+<td><code>3,360</code> tokens processed</td>
+<td>Re-reads every earlier word on every step</td>
+</tr>
+<tr>
+<td>64-token reply with cache</td>
+<td><code>84</code> tokens processed (<code>40x</code> fewer), exact same 64 tokens</td>
+<td>Earlier work stays valid and needs zero recomputation</td>
+</tr>
+<tr>
+<td>Spain's final word <code>'&nbsp;is'</code> + France's cache</td>
+<td>Answers <code>'&nbsp;Paris'</code> at <code>95.22%</code></td>
+<td>The cache replaces earlier words; mix-ups fool the model</td>
+</tr>
+</tbody>
+</table></div>
+<p>Why does an AI not have to re-read your entire chat for every word it types, why does long chat memory still keep growing, and what happens when its saved memory gets mixed up?</p>
+<p>Every main section below answers those questions in plain language using small inspectable examples and real runs from LFM2.5-230M, with no coding prerequisites. Programmers who want runnable Python and PyTorch code can read the optional <strong>In code</strong> subsections at the end of each section.</p>
+</div><section class="section objectives inthis" id="what-you-will-be-able-to-do" data-map="none"><div class="sec-head"><h2><span class="sec-title">What you will be able to do</span><a class="sec-anchor" href="#what-you-will-be-able-to-do" aria-label="Link to this section: What you will be able to do">#</a></h2></div>
+<ol>
+<li>Explain why a causal language model can save earlier work and process one new token per step without changing a single word of the reply (<code>3,360</code> vs. <code>84</code> tokens processed on LFM2.5-230M).</li>
+<li>Contrast growing attention memory (keys and values saved for every token so far) with a fixed conv window (last 3 positions only), and explain why long chats consume tens of millions of numbers.</li>
+<li>Diagnose a stale-cache bug (Spain's final token plus France's cache returning <code>'&nbsp;Paris'</code> at 95.22 percent) and explain why a cache belongs strictly to one conversation.</li>
+<li>Sort every number inside a running AI model into its lifetime: frozen weights (shared), temporary activations (one call), or cache (one conversation).</li>
+</ol>
+</section><section class="section " id="why-earlier-work-never-changes" data-map="none"><div class="sec-head"><h2><span class="sec-num">1</span><span class="sec-title">Why earlier work never changes</span><a class="sec-anchor" href="#why-earlier-work-never-changes" aria-label="Link to this section: Why earlier work never changes">#</a></h2></div>
+<p>An AI model writes one <span class="term-wrap"><dfn class="term" data-term="token" data-def="A small piece of text, often a word or part of one, that the model reads and writes one at a time." tabindex="0" aria-describedby="term-token">token</dfn><span class="term-card" role="tooltip" id="term-token"><span class="term-k">Term</span> <span class="term-word">token</span><span class="term-def">A small piece of text, often a word or part of one, that the model reads and writes one at a time.</span></span></span> at a time (a small piece of text, often a word or part of one, that the model reads and writes one at a time) inside a <span class="term-wrap"><dfn class="term" data-term="loop" data-def="Call the model, pick one token, add it to the end of the input, and call again, until a stop token appears." tabindex="0" aria-describedby="term-loop">loop</dfn><span class="term-card" role="tooltip" id="term-loop"><span class="term-k">Term</span> <span class="term-word">loop</span><span class="term-def">Call the model, pick one token, add it to the end of the input, and call again, until a stop token appears.</span></span></span>: call the model, pick one token, add it to the end of the input, and call again, until a stop token appears.</p>
+<p>If the outer program sends the entire growing prompt back into the model on every pass, the repeated work piles up rapidly. See the cost on a small five-step number game starting from the three numbers <code>3,&nbsp;1,&nbsp;4</code>. At each step, the rule adds up all numbers seen so far and appends the last digit of that total as the next number.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Approach on <code>[3,&nbsp;1,&nbsp;4]</code> for 5 steps</th>
+<th>Numbers processed each step</th>
+<th style="text-align: right;">Total additions</th>
+<th>Output sequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Redo from scratch every step</td>
+<td><code>3</code>, then <code>4</code>, <code>5</code>, <code>6</code>, <code>7</code></td>
+<td style="text-align: right;"><code>25</code></td>
+<td><code>[3, 1, 4, 8, 6, 2, 4, 8]</code></td>
+</tr>
+<tr>
+<td>Remember each total (a cache)</td>
+<td><code>3</code> once, then <code>1</code>, <code>1</code>, <code>1</code>, <code>1</code></td>
+<td style="text-align: right;"><code>7</code></td>
+<td><code>[3, 1, 4, 8, 6, 2, 4, 8]</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Keeping the running total cut the work from <code>25</code> additions down to <code>7</code> without altering a single number in the output. Any data a running system carries from one call to the next is its <span class="term-wrap"><dfn class="term" data-term="state" data-def="Data a running model carries from one call to the next, such as its saved conversation memory." tabindex="0" aria-describedby="term-state">state</dfn><span class="term-card" role="tooltip" id="term-state"><span class="term-k">Term</span> <span class="term-word">state</span><span class="term-def">Data a running model carries from one call to the next, such as its saved conversation memory.</span></span></span>: data a running model carries from one call to the next, such as its saved conversation memory.</p>
+<p>Wait: adding numbers is easy, yet in a real language model, does adding word 22 at the end not change how the model understood words 1 through 21?</p>
+<p>In a standard left-to-right language model like LFM2.5-230M, the answer is no. Every block inside the model obeys a strict one-way look-back rule (called a causal rule): each token can read information only from itself and earlier tokens, never from tokens that come after it. Because word 21 is never allowed to look forward at word 22, every calculation already completed for tokens 1 through 21 stays valid forever once computed.</p>
+<p>We tested that rule directly on LFM2.5-230M over 64 greedy steps starting from the 21-token chat prompt <code>What is the capital of France? Answer in one sentence.</code></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Strategy on LFM2.5-230M (64 steps)</th>
+<th>Tokens sent per call</th>
+<th style="text-align: right;">Total tokens sent</th>
+<th>Same 64 output tokens?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Redo everything (no cache)</td>
+<td><code>21,&nbsp;22,&nbsp;23,&nbsp;...&nbsp;84</code></td>
+<td style="text-align: right;"><code>3,360</code></td>
+<td>Baseline</td>
+</tr>
+<tr>
+<td>Remember in cache</td>
+<td><code>21</code> on step 0, then <code>1</code> per step for 63 steps</td>
+<td style="text-align: right;"><code>84</code> (<code>40x</code> fewer)</td>
+<td>Yes (exact match)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Forty times fewer tokens went through the model, and not one of the 64 generated tokens changed. Notice what that number measures honestly: <code>3,360</code> versus <code>84</code> is <strong>40 times fewer tokens processed</strong>, not automatically 40 times faster wall-clock time on every machine. On a short prompt on a laptop CPU, reading all 459 MB of model weights from memory on every step dominates total wall time (<code>24.3</code> seconds recomputing against <code>19.3</code> seconds cached on our laptop). As prompts grow into hundreds or thousands of tokens, avoiding redundant token work becomes indispensable.</p>
+<aside class="check"><p class="check-label">Check</p><p>A prompt has 100 tokens, and a model generates 50 reply tokens with a cache turned on. How many tokens are sent into the model across all 50 calls? <code>149</code> tokens: <code>100</code> tokens on step 0, plus <code>1</code> new token on each of the remaining <code>49</code> steps (versus <code>6,225</code> tokens if you re-sent everything each step).</p></aside>
+<h3>In code: redoing versus remembering in Python and PyTorch</h3>
+<p>First, <code>redo.py</code> runs the small running-total example in plain Python with zero external libraries. Notice that this small example illustrates redo-vs-remember work counts, not the real model's internal arithmetic:</p>
+<figure class="listing" id="listing-1" data-file="redo.py"><figcaption><span class="listing-label">Listing 1</span> <span class="listing-file">redo.py</span></figcaption><pre class="code"><code class="language-python"><span class="n">prompt</span> <span class="o">=</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">step</span><span class="p">(</span><span class="n">prev</span><span class="p">,</span> <span class="n">t</span><span class="p">):</span>                <span class="c1"># one token&#39;s work:</span>
+    <span class="k">return</span> <span class="n">prev</span> <span class="o">+</span> <span class="n">t</span>               <span class="c1"># its running total</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">redo</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>                      <span class="c1"># resend everything</span>
+    <span class="n">seq</span><span class="p">,</span> <span class="n">work</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">prompt</span><span class="p">),</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">seq</span><span class="p">:</span>
+            <span class="n">total</span> <span class="o">=</span> <span class="n">step</span><span class="p">(</span><span class="n">total</span><span class="p">,</span> <span class="n">t</span><span class="p">);</span> <span class="n">work</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">seq</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">total</span> <span class="o">%</span> <span class="mi">10</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">seq</span><span class="p">,</span> <span class="n">work</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">remember</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>                  <span class="c1"># keep each result: a cache</span>
+    <span class="n">seq</span><span class="p">,</span> <span class="n">cache</span><span class="p">,</span> <span class="n">work</span><span class="p">,</span> <span class="n">new</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">prompt</span><span class="p">),</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">new</span><span class="p">:</span>
+            <span class="n">cache</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">step</span><span class="p">(</span><span class="n">cache</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">t</span><span class="p">));</span> <span class="n">work</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">new</span> <span class="o">=</span> <span class="p">[</span><span class="n">cache</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">%</span> <span class="mi">10</span><span class="p">]</span>
+        <span class="n">seq</span> <span class="o">+=</span> <span class="n">new</span>
+    <span class="k">return</span> <span class="n">seq</span><span class="p">,</span> <span class="n">work</span>
+
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">&quot;redo&quot;</span><span class="p">,</span> <span class="n">redo</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;remember&quot;</span><span class="p">,</span> <span class="n">remember</span><span class="p">)):</span>
+    <span class="n">seq</span><span class="p">,</span> <span class="n">work</span> <span class="o">=</span> <span class="n">f</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">8</span><span class="si">}</span><span class="s2"> tokens </span><span class="si">{</span><span class="n">seq</span><span class="si">}</span><span class="s2">  work </span><span class="si">{</span><span class="n">work</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></figure>
+<figure class="output" data-listing="1"><figcaption><span class="output-label">Output</span> <span class="output-of">of Listing 1</span></figcaption><pre class="terminal"><code><span class="prompt">$</span> <span class="command">python3 redo.py</span>
+redo     tokens [3, 1, 4, 8, 6, 2, 4, 8]  work 25
+remember tokens [3, 1, 4, 8, 6, 2, 4, 8]  work 7</code></pre></figure>
+<p>Now run the exact same comparison on LFM2.5-230M with <code>saved.py</code>. Passing <code>use_cache=True</code> returns <code>out.past_key_values</code>, which is fed back into the next call alongside a single-token tensor <code>nxt</code>:</p>
+<figure class="listing" id="listing-2" data-file="saved.py"><figcaption><span class="listing-label">Listing 2</span> <span class="listing-file">saved.py</span></figcaption><pre class="code"><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">load</span><span class="w"> </span><span class="kn">import</span> <span class="n">tok</span><span class="p">,</span> <span class="n">model</span>
+
+<span class="n">Q</span> <span class="o">=</span> <span class="s2">&quot;What is the capital of France? Answer in one sentence.&quot;</span>
+<span class="n">msgs</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">Q</span><span class="p">}]</span>
+<span class="n">ids</span> <span class="o">=</span> <span class="n">tok</span><span class="o">.</span><span class="n">apply_chat_template</span><span class="p">(</span><span class="n">msgs</span><span class="p">,</span> <span class="n">add_generation_prompt</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                              <span class="n">return_tensors</span><span class="o">=</span><span class="s2">&quot;pt&quot;</span><span class="p">)[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">steps</span><span class="p">,</span> <span class="n">keep</span><span class="p">):</span>
+    <span class="n">cache</span><span class="p">,</span> <span class="n">new</span><span class="p">,</span> <span class="n">sent</span><span class="p">,</span> <span class="n">toks</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">ids</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>
+        <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+            <span class="n">out</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">past_key_values</span><span class="o">=</span><span class="n">cache</span><span class="p">,</span>
+                        <span class="n">use_cache</span><span class="o">=</span><span class="n">keep</span><span class="p">)</span>
+        <span class="n">sent</span> <span class="o">+=</span> <span class="n">new</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">nxt</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">logits</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">argmax</span><span class="p">()</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">toks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">nxt</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">keep</span><span class="p">:</span>              <span class="c1"># remember: cache + one token</span>
+            <span class="n">cache</span><span class="p">,</span> <span class="n">new</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">past_key_values</span><span class="p">,</span> <span class="n">nxt</span>
+        <span class="k">else</span><span class="p">:</span>                 <span class="c1"># redo: resend everything</span>
+            <span class="n">new</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">new</span><span class="p">,</span> <span class="n">nxt</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">toks</span><span class="p">,</span> <span class="n">sent</span>
+
+<span class="n">redo</span><span class="p">,</span> <span class="n">remember</span> <span class="o">=</span> <span class="n">run</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span> <span class="n">run</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;64 steps, redo:     tokens sent&quot;</span><span class="p">,</span> <span class="n">redo</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;64 steps, remember: tokens sent&quot;</span><span class="p">,</span> <span class="n">remember</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;same 64 tokens:&quot;</span><span class="p">,</span> <span class="n">redo</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">remember</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</code></pre></figure>
+<figure class="output" data-listing="2"><figcaption><span class="output-label">Output</span> <span class="output-of">of Listing 2</span></figcaption><pre class="terminal"><code><span class="prompt">$</span> <span class="command">python3 saved.py</span>
+64 steps, redo:     tokens sent 3360
+64 steps, remember: tokens sent 84
+same 64 tokens: True</code></pre></figure>
+</section><section class="section " id="why-attention-memory-grows-and-conv-stays-at-three" data-map="none"><div class="sec-head"><h2><span class="sec-num">2</span><span class="sec-title">Why attention memory grows (and conv stays at three)</span><a class="sec-anchor" href="#why-attention-memory-grows-and-conv-stays-at-three" aria-label="Link to this section: Why attention memory grows (and conv stays at three)">#</a></h2></div>
+<p>In the tiny running-total game above, one single number was enough to summarize everything earlier. A real language model cannot collapse a whole conversation into one number, because later words need to reach back to specific details from earlier sentences.</p>
+<p>What a block has to save in its cache depends strictly on how far back that block looks. Compare two small look-back rules running on <code>[3,&nbsp;1,&nbsp;4]</code>, sending one new token per step after step 0:</p>
+<ul>
+<li><strong>Rule A</strong> looks back at <em>every</em> token seen so far (counting how many earlier numbers beat the newest one). Because any earlier token might matter, Rule A must keep every token in a growing list.</li>
+<li><strong>Rule B</strong> looks back only at the <em>last three</em> tokens (taking the last digit of their sum). Because older tokens can never be read again, Rule B drops the oldest item and keeps a rolling window of three.</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Step</th>
+<th style="text-align: right;">Tokens sent</th>
+<th style="text-align: right;">Rule A kept (looks at all)</th>
+<th style="text-align: right;">Rule B kept (looks at last 3)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"><code>3</code></td>
+<td style="text-align: right;"><code>3</code></td>
+<td style="text-align: right;"><code>3</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><code>1</code></td>
+<td style="text-align: right;"><code>4</code></td>
+<td style="text-align: right;"><code>3</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"><code>1</code></td>
+<td style="text-align: right;"><code>5</code></td>
+<td style="text-align: right;"><code>3</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;"><code>1</code></td>
+<td style="text-align: right;"><code>6</code></td>
+<td style="text-align: right;"><code>3</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;"><code>1</code></td>
+<td style="text-align: right;"><code>7</code></td>
+<td style="text-align: right;"><code>3</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>LFM2.5-230M is a hybrid model containing both look-back styles in one machine:</p>
+<ul>
+<li><strong>6 attention blocks:</strong> <span class="term-wrap"><dfn class="term" data-term="attention" data-def="A mixer that lets each token pull information from every earlier token, weighted by content." tabindex="0" aria-describedby="term-attention">Attention</dfn><span class="term-card" role="tooltip" id="term-attention"><span class="term-k">Term</span> <span class="term-word">attention</span><span class="term-def">A mixer that lets each token pull information from every earlier token, weighted by content.</span></span></span> is a mixer that lets each token pull information from every earlier token, weighted by content. Just like Rule A, an attention block cannot throw away old tokens. For every token seen so far, it saves <span class="term-wrap"><dfn class="term" data-term="keys and values" data-def="The two summaries an attention block saves for every token so far, so each new token can look back at them." tabindex="0" aria-describedby="term-keys-and-values">keys and values</dfn><span class="term-card" role="tooltip" id="term-keys-and-values"><span class="term-k">Term</span> <span class="term-word">keys and values</span><span class="term-def">The two summaries an attention block saves for every token so far, so each new token can look back at them.</span></span></span>: the two summaries an attention block saves for every token so far, so each new token can look back at them. That growing store of keys and values is the <strong>KV cache</strong>.</li>
+<li><strong>8 conv blocks:</strong> <span class="term-wrap"><dfn class="term" data-term="conv" data-def="A mixer that blends each token with the two tokens just before it (short for convolution)." tabindex="0" aria-describedby="term-conv">Conv</dfn><span class="term-card" role="tooltip" id="term-conv"><span class="term-k">Term</span> <span class="term-word">conv</span><span class="term-def">A mixer that blends each token with the two tokens just before it (short for convolution).</span></span></span> is a mixer that blends each token with the two tokens just before it (short for convolution). Just like Rule B, a conv block never looks beyond its immediate neighborhood, so it keeps a fixed <span class="term-wrap"><dfn class="term" data-term="conv state" data-def="The fixed three-position window a conv block keeps between calls, holding the numbers it blends next." tabindex="0" aria-describedby="term-conv-state">conv state</dfn><span class="term-card" role="tooltip" id="term-conv-state"><span class="term-k">Term</span> <span class="term-word">conv state</span><span class="term-def">The fixed three-position window a conv block keeps between calls, holding the numbers it blends next.</span></span></span>: the fixed three-position window a conv block keeps between calls, holding the numbers it blends next.</li>
+</ul>
+<p>Watch both caches live inside LFM2.5-230M as it answers <code>What is the capital of France? Answer in one sentence.</code> (21 prompt tokens, 8 reply tokens ending on <code>&lt;|im_end|&gt;</code>):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table class="rows">
+<thead>
+<tr>
+<th style="text-align: right;">Step</th>
+<th style="text-align: right;">Tokens sent</th>
+<th>Picked token</th>
+<th style="text-align: right;">Attention block 2 keys saved</th>
+<th style="text-align: right;">Conv block 0 window saved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;" data-label="Step">0</td>
+<td style="text-align: right;" data-label="Tokens sent"><code>21</code></td>
+<td data-label="Picked token"><code>'The'</code></td>
+<td style="text-align: right;" data-label="Attention block 2 keys saved"><code>21</code> tokens</td>
+<td style="text-align: right;" data-label="Conv block 0 window saved"><code>3</code> positions</td>
+</tr>
+<tr>
+<td style="text-align: right;" data-label="Step">1</td>
+<td style="text-align: right;" data-label="Tokens sent"><code>1</code></td>
+<td data-label="Picked token"><code>'&nbsp;capital'</code></td>
+<td style="text-align: right;" data-label="Attention block 2 keys saved"><code>22</code> tokens</td>
+<td style="text-align: right;" data-label="Conv block 0 window saved"><code>3</code> positions</td>
+</tr>
+<tr>
+<td style="text-align: right;" data-label="Step">2</td>
+<td style="text-align: right;" data-label="Tokens sent"><code>1</code></td>
+<td data-label="Picked token"><code>'&nbsp;of'</code></td>
+<td style="text-align: right;" data-label="Attention block 2 keys saved"><code>23</code> tokens</td>
+<td style="text-align: right;" data-label="Conv block 0 window saved"><code>3</code> positions</td>
+</tr>
+<tr>
+<td style="text-align: right;" data-label="Step">3</td>
+<td style="text-align: right;" data-label="Tokens sent"><code>1</code></td>
+<td data-label="Picked token"><code>'&nbsp;France'</code></td>
+<td style="text-align: right;" data-label="Attention block 2 keys saved"><code>24</code> tokens</td>
+<td style="text-align: right;" data-label="Conv block 0 window saved"><code>3</code> positions</td>
+</tr>
+<tr>
+<td style="text-align: right;" data-label="Step">4</td>
+<td style="text-align: right;" data-label="Tokens sent"><code>1</code></td>
+<td data-label="Picked token"><code>'&nbsp;is'</code></td>
+<td style="text-align: right;" data-label="Attention block 2 keys saved"><code>25</code> tokens</td>
+<td style="text-align: right;" data-label="Conv block 0 window saved"><code>3</code> positions</td>
+</tr>
+<tr>
+<td style="text-align: right;" data-label="Step">5</td>
+<td style="text-align: right;" data-label="Tokens sent"><code>1</code></td>
+<td data-label="Picked token"><code>'&nbsp;Paris'</code></td>
+<td style="text-align: right;" data-label="Attention block 2 keys saved"><code>26</code> tokens</td>
+<td style="text-align: right;" data-label="Conv block 0 window saved"><code>3</code> positions</td>
+</tr>
+<tr>
+<td style="text-align: right;" data-label="Step">6</td>
+<td style="text-align: right;" data-label="Tokens sent"><code>1</code></td>
+<td data-label="Picked token"><code>'.'</code></td>
+<td style="text-align: right;" data-label="Attention block 2 keys saved"><code>27</code> tokens</td>
+<td style="text-align: right;" data-label="Conv block 0 window saved"><code>3</code> positions</td>
+</tr>
+<tr>
+<td style="text-align: right;" data-label="Step">7</td>
+<td style="text-align: right;" data-label="Tokens sent"><code>1</code></td>
+<td data-label="Picked token"><code>'&lt;\|im_end\|&gt;'</code></td>
+<td style="text-align: right;" data-label="Attention block 2 keys saved"><code>28</code> tokens</td>
+<td style="text-align: right;" data-label="Conv block 0 window saved"><code>3</code> positions</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every single step adds one slot to attention's keys (and an equal slot to its values), climbing from 21 to 28, while conv's saved window stays locked at 3 positions the entire time.</p>
+<p>Now look at what that split means for memory as a chat grows long. From LFM2.5-230M's stored dimensions, we calculated the exact raw stored number counts (excluding runtime allocator overhead):</p>
+<ul>
+<li>Each new token adds <code>6,144</code> numbers across the 6 attention blocks (<code>12,288</code> bytes per token in two-byte storage).</li>
+<li>All 8 conv blocks together hold <code>24,576</code> numbers total (<code>49,152</code> bytes in two-byte storage), no matter how long the chat runs.</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Conversation length</th>
+<th style="text-align: right;">Attention KV cache (6 blocks)</th>
+<th style="text-align: right;">Conv state (8 blocks)</th>
+<th style="text-align: right;">Total cache numbers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><code>28</code> tokens (short reply)</td>
+<td style="text-align: right;"><code>172,032</code></td>
+<td style="text-align: right;"><code>24,576</code></td>
+<td style="text-align: right;"><code>196,608</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>10,000</code> tokens (long chat)</td>
+<td style="text-align: right;"><code>61,440,000</code></td>
+<td style="text-align: right;"><code>24,576</code></td>
+<td style="text-align: right;"><code>61,464,576</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>At 10,000 tokens, the conv state is still a tiny constant under 25,000 numbers, while attention's KV cache alone swells past <strong>61.4 million numbers</strong> (about 123 MB of raw two-byte values), more than a quarter as many numbers as the model's entire 229.7 million learned weights, for a single active chat. That steady linear growth in attention's KV cache is why long conversations and many simultaneous users fill up memory so rapidly.</p>
+<aside class="check"><p class="check-label">Check</p><p class="check-q">If a conversation doubles from 5,000 tokens to 10,000 tokens on LFM2.5-230M, what happens to the size of the attention KV cache and the conv state?</p><details class="check-a"><summary>Show the answer</summary><p>The attention KV cache doubles (from 30,720,000 numbers to 61,440,000 numbers), while the conv state stays completely unchanged at 24,576 numbers.</p></details></aside>
+<h3>In code: inspecting growing attention keys and fixed conv states</h3>
+<p>First, <code>lookback.py</code> runs Rule A against Rule B in plain Python, and <code>cache_size.py</code> computes LFM2.5-230M's exact raw cache counts from its config dimensions:</p>
+<figure class="listing" id="listing-3" data-file="lookback.py"><figcaption><span class="listing-label">Listing 3</span> <span class="listing-file">lookback.py</span></figcaption><pre class="code"><code class="language-python"><span class="n">everything</span> <span class="o">=</span> <span class="p">[]</span>                   <span class="c1"># every token so far</span>
+<span class="n">window</span> <span class="o">=</span> <span class="p">[]</span>                       <span class="c1"># only the last three</span>
+<span class="n">new</span> <span class="o">=</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span>                   <span class="c1"># the prompt</span>
+<span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">new</span><span class="p">:</span>
+        <span class="n">everything</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+        <span class="n">window</span> <span class="o">=</span> <span class="p">(</span><span class="n">window</span> <span class="o">+</span> <span class="p">[</span><span class="n">t</span><span class="p">])[</span><span class="o">-</span><span class="mi">3</span><span class="p">:]</span>
+    <span class="c1"># rule A reads every token: how many beat the newest?</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">everything</span> <span class="k">if</span> <span class="n">t</span> <span class="o">&gt;</span> <span class="n">everything</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+    <span class="c1"># rule B reads the last three: their sum, last digit</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">window</span><span class="p">)</span> <span class="o">%</span> <span class="mi">10</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;step </span><span class="si">{</span><span class="n">step</span><span class="si">}</span><span class="s2"> sent </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">new</span><span class="p">)</span><span class="si">}</span><span class="s2"> | A kept &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">everything</span><span class="p">)</span><span class="si">}</span><span class="s2"> says </span><span class="si">{</span><span class="n">a</span><span class="si">}</span><span class="s2"> | B kept </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">window</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
+          <span class="sa">f</span><span class="s2">&quot; says </span><span class="si">{</span><span class="n">b</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">new</span> <span class="o">=</span> <span class="p">[</span><span class="n">b</span><span class="p">]</span>
+</code></pre></figure>
+<figure class="output" data-listing="3"><figcaption><span class="output-label">Output</span> <span class="output-of">of Listing 3</span></figcaption><pre class="terminal"><code><span class="prompt">$</span> <span class="command">python3 lookback.py</span>
+step 0 sent 3 | A kept 3 says 0 | B kept 3 says 8
+step 1 sent 1 | A kept 4 says 0 | B kept 3 says 3
+step 2 sent 1 | A kept 5 says 2 | B kept 3 says 5
+step 3 sent 1 | A kept 6 says 1 | B kept 3 says 6
+step 4 sent 1 | A kept 7 says 1 | B kept 3 says 4</code></pre></figure>
+<figure class="listing" id="listing-4" data-file="cache_size.py"><figcaption><span class="listing-label">Listing 4</span> <span class="listing-file">cache_size.py</span></figcaption><pre class="code"><code class="language-python"><span class="c1"># Exact LFM2.5-230M cache counts from config.json dimensions.</span>
+<span class="n">ATTN_BLOCKS</span><span class="p">,</span> <span class="n">KV_HEADS</span><span class="p">,</span> <span class="n">HEAD_DIM</span> <span class="o">=</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">64</span>
+<span class="n">CONV_BLOCKS</span><span class="p">,</span> <span class="n">WIDTH</span><span class="p">,</span> <span class="n">CONV_WINDOW</span> <span class="o">=</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">1024</span><span class="p">,</span> <span class="mi">3</span>
+<span class="n">BYTES_PER_VALUE</span> <span class="o">=</span> <span class="mi">2</span>               <span class="c1"># two-byte bfloat16</span>
+
+<span class="n">attn_per_token</span> <span class="o">=</span> <span class="n">ATTN_BLOCKS</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">KV_HEADS</span> <span class="o">*</span> <span class="n">HEAD_DIM</span>  <span class="c1"># keys + values</span>
+<span class="n">conv_total</span> <span class="o">=</span> <span class="n">CONV_BLOCKS</span> <span class="o">*</span> <span class="n">WIDTH</span> <span class="o">*</span> <span class="n">CONV_WINDOW</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;attention per token: </span><span class="si">{</span><span class="n">attn_per_token</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> numbers&quot;</span>
+      <span class="sa">f</span><span class="s2">&quot; (</span><span class="si">{</span><span class="n">attn_per_token</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">BYTES_PER_VALUE</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> bytes)&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;conv fixed total:    </span><span class="si">{</span><span class="n">conv_total</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> numbers&quot;</span>
+      <span class="sa">f</span><span class="s2">&quot; (</span><span class="si">{</span><span class="n">conv_total</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">BYTES_PER_VALUE</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> bytes)&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">tokens</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">28</span><span class="p">,</span> <span class="mi">10_000</span><span class="p">):</span>
+    <span class="n">attn</span> <span class="o">=</span> <span class="n">attn_per_token</span> <span class="o">*</span> <span class="n">tokens</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="n">attn</span> <span class="o">+</span> <span class="n">conv_total</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;at </span><span class="si">{</span><span class="n">tokens</span><span class="si">:</span><span class="s2">&gt;6,</span><span class="si">}</span><span class="s2"> tokens: attn </span><span class="si">{</span><span class="n">attn</span><span class="si">:</span><span class="s2">&gt;10,</span><span class="si">}</span><span class="s2">&quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;  conv </span><span class="si">{</span><span class="n">conv_total</span><span class="si">:</span><span class="s2">&gt;6,</span><span class="si">}</span><span class="s2">  total </span><span class="si">{</span><span class="n">total</span><span class="si">:</span><span class="s2">&gt;10,</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></figure>
+<figure class="output" data-listing="4"><figcaption><span class="output-label">Output</span> <span class="output-of">of Listing 4</span></figcaption><pre class="terminal"><code><span class="prompt">$</span> <span class="command">python3 cache_size.py</span>
+attention per token: 6,144 numbers (12,288 bytes)
+conv fixed total:    24,576 numbers (49,152 bytes)
+at     28 tokens: attn    172,032  conv 24,576  total    196,608
+at 10,000 tokens: attn 61,440,000  conv 24,576  total 61,464,576</code></pre></figure>
+<p>Now inspect the real PyTorch <code>DynamicCache</code> returned by <code>LFM2.5-230M</code> in <code>cache.py</code>. Notice <code>cache.layers[2].keys</code> has shape <code>(1,&nbsp;8,&nbsp;n,&nbsp;64)</code> (1 prompt, 8 key-value groups, <code>n</code> tokens so far, 64 numbers per group) while <code>cache.layers[0].conv_states[0]</code> stays <code>(1,&nbsp;1024,&nbsp;3)</code> (1 prompt, width 1,024, last 3 positions):</p>
+<figure class="listing" id="listing-5" data-file="cache.py"><figcaption><span class="listing-label">Listing 5</span> <span class="listing-file">cache.py</span></figcaption><pre class="code"><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">load</span><span class="w"> </span><span class="kn">import</span> <span class="n">tok</span><span class="p">,</span> <span class="n">model</span>
+
+<span class="n">Q</span> <span class="o">=</span> <span class="s2">&quot;What is the capital of France? Answer in one sentence.&quot;</span>
+<span class="n">msgs</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">Q</span><span class="p">}]</span>
+<span class="n">ids</span> <span class="o">=</span> <span class="n">tok</span><span class="o">.</span><span class="n">apply_chat_template</span><span class="p">(</span>
+    <span class="n">msgs</span><span class="p">,</span> <span class="n">add_generation_prompt</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">return_tensors</span><span class="o">=</span><span class="s2">&quot;pt&quot;</span><span class="p">,</span> <span class="n">tokenize</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">]</span>
+<span class="n">cache</span><span class="p">,</span> <span class="n">new</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">ids</span>                   <span class="c1"># first call: the prompt</span>
+<span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">40</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">past_key_values</span><span class="o">=</span><span class="n">cache</span><span class="p">,</span> <span class="n">use_cache</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">cache</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">past_key_values</span>          <span class="c1"># kept for the next call</span>
+    <span class="n">nxt</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">logits</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">argmax</span><span class="p">())</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="n">cache</span><span class="o">.</span><span class="n">layers</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">keys</span>          <span class="c1"># attention block 2</span>
+    <span class="n">conv</span> <span class="o">=</span> <span class="n">cache</span><span class="o">.</span><span class="n">layers</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">conv_states</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># conv block 0</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">step</span><span class="si">}</span><span class="s2"> in </span><span class="si">{</span><span class="n">new</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">&gt;2</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">tok</span><span class="o">.</span><span class="n">decode</span><span class="p">([</span><span class="n">nxt</span><span class="p">])</span><span class="si">!r:</span><span class="s2">12</span><span class="si">}</span><span class="s2">&quot;</span>
+          <span class="sa">f</span><span class="s2">&quot; keys </span><span class="si">{</span><span class="nb">tuple</span><span class="p">(</span><span class="n">keys</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span><span class="si">}</span><span class="s2"> conv </span><span class="si">{</span><span class="nb">tuple</span><span class="p">(</span><span class="n">conv</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">nxt</span> <span class="o">==</span> <span class="mi">7</span><span class="p">:</span>
+        <span class="k">break</span>
+    <span class="n">new</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([[</span><span class="n">nxt</span><span class="p">]])</span>          <span class="c1"># next call: one token</span>
+</code></pre></figure>
+<figure class="output" data-listing="5"><figcaption><span class="output-label">Output</span> <span class="output-of">of Listing 5</span></figcaption><pre class="terminal"><code><span class="prompt">$</span> <span class="command">python3 cache.py</span>
+0 in 21 &#x27;The&#x27;        keys (1, 8, 21, 64) conv (1, 1024, 3)
+1 in  1 &#x27; capital&#x27;   keys (1, 8, 22, 64) conv (1, 1024, 3)
+2 in  1 &#x27; of&#x27;        keys (1, 8, 23, 64) conv (1, 1024, 3)
+3 in  1 &#x27; France&#x27;    keys (1, 8, 24, 64) conv (1, 1024, 3)
+4 in  1 &#x27; is&#x27;        keys (1, 8, 25, 64) conv (1, 1024, 3)
+5 in  1 &#x27; Paris&#x27;     keys (1, 8, 26, 64) conv (1, 1024, 3)
+6 in  1 &#x27;.&#x27;          keys (1, 8, 27, 64) conv (1, 1024, 3)
+7 in  1 &#x27;&lt;|im_end|&gt;&#x27; keys (1, 8, 28, 64) conv (1, 1024, 3)</code></pre></figure>
+</section><section class="section " id="why-every-chat-needs-its-own-cache" data-map="none"><div class="sec-head"><h2><span class="sec-num">3</span><span class="sec-title">Why every chat needs its own cache</span><a class="sec-anchor" href="#why-every-chat-needs-its-own-cache" aria-label="Link to this section: Why every chat needs its own cache">#</a></h2></div>
+<p>Because a cached call sends only the single newest token, the model never re-reads the earlier prompt. The cache does not merely speed up earlier words; it <strong>replaces</strong> them. Whatever conversation built the cache is the only history the model can see.</p>
+<p>Watch what happens when two prompts share the exact same length and differ by just one token:</p>
+<ul>
+<li>France prompt (6 tokens): <code>&lt;|startoftext|&gt;</code>, <code>The</code>, <code>·capital</code>, <code>·of</code>, <code>·France</code>, <code>·is</code></li>
+<li>Spain prompt (6 tokens): <code>&lt;|startoftext|&gt;</code>, <code>The</code>, <code>·capital</code>, <code>·of</code>, <code>·Spain</code>, <code>·is</code></li>
+</ul>
+<p>Run the full Spain prompt cleanly on LFM2.5-230M, and the top predictions are <code>'&nbsp;Madrid'</code> (<code>93.66%</code>), <code>'&nbsp;Barcelona'</code> (<code>1.72%</code>), and <code>':'</code> (<code>0.92%</code>). Now build a cache from France's first five tokens (<code>&lt;|startoftext|&gt; The capital of France</code>), then hand the model Spain's final token (<code>'&nbsp;is'</code>) paired with France's cache:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Run on LFM2.5-230M</th>
+<th>Top 1</th>
+<th>Top 2</th>
+<th>Top 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full Spain prompt</td>
+<td><code>'&nbsp;Madrid'</code> (<code>93.66%</code>)</td>
+<td><code>'&nbsp;Barcelona'</code> (<code>1.72%</code>)</td>
+<td><code>':'</code> (<code>0.92%</code>)</td>
+</tr>
+<tr>
+<td>Full France prompt</td>
+<td><code>'&nbsp;Paris'</code> (<code>95.22%</code>)</td>
+<td><code>'&nbsp;Re'</code> (<code>0.57%</code>)</td>
+<td><code>'&nbsp;Strasbourg'</code> (<code>0.47%</code>)</td>
+</tr>
+<tr>
+<td>Spain's <code>'&nbsp;is'</code> + France's 5-token cache</td>
+<td><code>'&nbsp;Paris'</code> (<code>95.22%</code>)</td>
+<td><code>'&nbsp;Re'</code> (<code>0.57%</code>)</td>
+<td><code>'&nbsp;Strasbourg'</code> (<code>0.47%</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Spain answered <code>'&nbsp;Paris'</code> with France's exact probabilities down to the fourth decimal place. No error fired, because both prompts were the same length and every tensor size matched cleanly. As far as the model could tell, it had been asked about France.</p>
+<p>A plausible mistake is thinking two chats can share one cache slot whenever their lengths match. They cannot. A cache is part of the model's input, standing in for the exact earlier words. Every new conversation must start with an empty cache, and two users' caches must never cross unless they share an identical token-for-token prefix.</p>
+<h3>Three lifetimes inside every running AI model</h3>
+<p>Putting the cache next to the rest of a running model gives a clean three-way rule that sorts every number inside an AI system:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Kind of numbers</th>
+<th>Who made it</th>
+<th>How long it lives</th>
+<th>Safe to share across chats?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="term-wrap"><dfn class="term" data-term="parameters" data-def="The model&#x27;s learned numbers, also called weights. Training sets them. Running the model only reads them." tabindex="0" aria-describedby="term-parameters">Parameters</dfn><span class="term-card" role="tooltip" id="term-parameters"><span class="term-k">Term</span> <span class="term-word">parameters</span><span class="term-def">The model&#x27;s learned numbers, also called weights. Training sets them. Running the model only reads them.</span></span></span> (weights)</td>
+<td>Training (<code>229.7M</code> stored numbers)</td>
+<td>While the model is loaded (read-only)</td>
+<td>Yes, safely shared by every user</td>
+</tr>
+<tr>
+<td><span class="term-wrap"><dfn class="term" data-term="activation" data-def="Temporary scratchpad numbers the model computes during one call, such as a block&#x27;s output. Made fresh each call, then dropped." tabindex="0" aria-describedby="term-activation">Activations</dfn><span class="term-card" role="tooltip" id="term-activation"><span class="term-k">Term</span> <span class="term-word">activation</span><span class="term-def">Temporary scratchpad numbers the model computes during one call, such as a block&#x27;s output. Made fresh each call, then dropped.</span></span></span></td>
+<td>One forward call (<code>1.5M</code> at 6 tokens; <code>85M</code> at 352 tokens)</td>
+<td>One call, then dropped</td>
+<td>No, temporary scratchpad per call</td>
+</tr>
+<tr>
+<td><strong>Cache</strong> (KV cache and conv state)</td>
+<td>The reply loop, step by step</td>
+<td>One conversation</td>
+<td>Never across different prompts; start empty</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Parameters</strong> are the model's learned numbers, also called weights (training sets them; running the model only reads them). An <strong>activation</strong> is temporary scratchpad numbers the model computes during one call, such as a block's output (made fresh each call, then dropped). The <strong>cache</strong> is saved earlier work kept across the steps of one conversation.</p>
+<p>Keep those three lifetimes separate, and you know immediately what can be shared across users (weights), what disappears when a call ends (activations), and what grows with chat length and must stay isolated per conversation (the cache).</p>
+<aside class="check"><p class="check-label">Check</p><p class="check-q">Two users open simultaneous chat sessions on the same server running one copy of LFM2.5-230M. Which numbers can both users safely share, and which must each user keep separately?</p><details class="check-a"><summary>Show the answer</summary><p>Both users safely share the single read-only copy of the 229.7 million weights (parameters), while each user needs their own separate KV cache and conv state (and each call creates its own temporary activations).</p></details></aside>
+<h3>In code: reproducing the stale-cache bug in Python and PyTorch</h3>
+<p>First, <code>session.py</code> illustrates the ownership rule in plain Python without naming any real runtime: keying a cache dictionary by word count causes France's 5-word cache to answer Spain's 5-word prompt (<code>Paris&nbsp;Paris</code>), whereas keying by conversation ID returns <code>Paris&nbsp;Madrid</code>:</p>
+<figure class="listing" id="listing-6" data-file="session.py"><figcaption><span class="listing-label">Listing 6</span> <span class="listing-file">session.py</span></figcaption><pre class="code"><code class="language-python"><span class="n">capitals</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;France&quot;</span><span class="p">:</span> <span class="s2">&quot;Paris&quot;</span><span class="p">,</span> <span class="s2">&quot;Spain&quot;</span><span class="p">:</span> <span class="s2">&quot;Madrid&quot;</span><span class="p">}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">model</span><span class="p">(</span><span class="n">words</span><span class="p">):</span>                 <span class="c1"># reads every word it is given</span>
+    <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">words</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">capitals</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">capitals</span><span class="p">[</span><span class="n">w</span><span class="p">]</span>
+
+<span class="n">caches</span> <span class="o">=</span> <span class="p">{}</span>                       <span class="c1"># kept between requests</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">serve</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">words</span><span class="p">):</span>
+    <span class="n">earlier</span> <span class="o">=</span> <span class="n">caches</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">words</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">model</span><span class="p">(</span><span class="n">earlier</span> <span class="o">+</span> <span class="n">words</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">:])</span>   <span class="c1"># cache + last word</span>
+
+<span class="n">fr</span> <span class="o">=</span> <span class="s2">&quot;The capital of France is&quot;</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+<span class="n">es</span> <span class="o">=</span> <span class="s2">&quot;The capital of Spain is&quot;</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;keyed by length:      &quot;</span><span class="p">,</span>
+      <span class="n">serve</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">fr</span><span class="p">),</span> <span class="n">fr</span><span class="p">),</span> <span class="n">serve</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">es</span><span class="p">),</span> <span class="n">es</span><span class="p">))</span>
+<span class="n">caches</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;keyed by conversation:&quot;</span><span class="p">,</span>
+      <span class="n">serve</span><span class="p">(</span><span class="s2">&quot;chat 1&quot;</span><span class="p">,</span> <span class="n">fr</span><span class="p">),</span> <span class="n">serve</span><span class="p">(</span><span class="s2">&quot;chat 2&quot;</span><span class="p">,</span> <span class="n">es</span><span class="p">))</span>
+</code></pre></figure>
+<figure class="output" data-listing="6"><figcaption><span class="output-label">Output</span> <span class="output-of">of Listing 6</span></figcaption><pre class="terminal"><code><span class="prompt">$</span> <span class="command">python3 session.py</span>
+keyed by length:       Paris Paris
+keyed by conversation: Paris Madrid</code></pre></figure>
+<p>Now reproduce the exact same bug on real <code>LFM2.5-230M</code> in <code>stale.py</code>. <code>fr[:,&nbsp;:-1]</code> builds a cache for France's first five tokens; passing <code>es[:,&nbsp;-1:]</code> (Spain's <code>'&nbsp;is'</code>) with <code>past_key_values=cache</code> returns <code>'&nbsp;Paris'</code> without raising any warning or error:</p>
+<figure class="listing" id="listing-7" data-file="stale.py"><figcaption><span class="listing-label">Listing 7</span> <span class="listing-file">stale.py</span></figcaption><pre class="code"><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">load</span><span class="w"> </span><span class="kn">import</span> <span class="n">tok</span><span class="p">,</span> <span class="n">model</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ids</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">tok</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">&quot;pt&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">input_ids</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">top</span><span class="p">(</span><span class="n">out</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">tok</span><span class="o">.</span><span class="n">decode</span><span class="p">([</span><span class="nb">int</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">logits</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">argmax</span><span class="p">())])</span>
+
+<span class="n">fr</span> <span class="o">=</span> <span class="n">ids</span><span class="p">(</span><span class="s2">&quot;The capital of France is&quot;</span><span class="p">)</span>
+<span class="n">es</span> <span class="o">=</span> <span class="n">ids</span><span class="p">(</span><span class="s2">&quot;The capital of Spain is&quot;</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Spain, whole prompt:  &quot;</span><span class="p">,</span> <span class="nb">repr</span><span class="p">(</span><span class="n">top</span><span class="p">(</span><span class="n">model</span><span class="p">(</span><span class="n">es</span><span class="p">))))</span>
+    <span class="n">cache</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">fr</span><span class="p">[:,</span> <span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">use_cache</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">past_key_values</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">es</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">1</span><span class="p">:],</span> <span class="n">past_key_values</span><span class="o">=</span><span class="n">cache</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Spain, France&#39;s cache:&quot;</span><span class="p">,</span> <span class="nb">repr</span><span class="p">(</span><span class="n">top</span><span class="p">(</span><span class="n">out</span><span class="p">)))</span>
+</code></pre></figure>
+<figure class="output" data-listing="7"><figcaption><span class="output-label">Output</span> <span class="output-of">of Listing 7</span></figcaption><pre class="terminal"><code><span class="prompt">$</span> <span class="command">python3 stale.py</span>
+Spain, whole prompt:   &#x27; Madrid&#x27;
+Spain, France&#x27;s cache: &#x27; Paris&#x27;</code></pre></figure>
+</section><section class="section summary" id="put-it-together" data-map="none"><div class="sec-head"><h2><span class="sec-num">4</span><span class="sec-title">Put it together</span><a class="sec-anchor" href="#put-it-together" aria-label="Link to this section: Put it together">#</a></h2></div>
+<p>An AI does not re-read your entire chat for every word it writes because each token in a causal language model only looks backward. Adding a new word leaves all earlier calculations valid, so saving them in a cache lets LFM2.5-230M process <code>84</code> tokens instead of <code>3,360</code> across a 64-token reply (<code>40x</code> fewer tokens) while returning the exact same 64 tokens.</p>
+<p>What each block saves mirrors how far back it looks: LFM2.5-230M's 6 attention blocks store keys and values for every token so far (<code>6,144</code> numbers per token, growing past <code>61.4&nbsp;million</code> numbers at 10,000 tokens), while its 8 conv blocks keep a fixed 3-position window (<code>24,576</code> numbers regardless of length). Because the cache stands in for every earlier word in the chat, passing Spain's final word with France's cache answers <code>'&nbsp;Paris'</code> at 95.22 percent. Share the frozen weights, drop activations after every call, and give every conversation its own fresh cache.</p>
+</section><section class="section further-reading" id="further-reading" data-map="none"><div class="sec-head"><h2><span class="sec-title">Further reading</span><a class="sec-anchor" href="#further-reading" aria-label="Link to this section: Further reading">#</a></h2></div>
+<ul>
+<li>Hugging Face Transformers documentation: <em>Generation with cache</em> (<code>DynamicCache</code> and <code>past_key_values</code>).</li>
+<li>Hugging Face Transformers source (<code>transformers/models/lfm2/modeling_lfm2.py</code>, causal attention masking and <code>Lfm2ShortConv</code> conv-state windowing).</li>
+<li><code>LiquidAI/LFM2.5-230M</code> repository <code>config.json</code> (<code>layer_types</code>, <code>num_key_value_heads</code>, <code>conv_L_cache</code>).</li>
+</ul></section><section class="cheat" id="cheat-sheet" aria-labelledby="cheat-sheet-h"><div class="cs-top"><div><p class="cs-kicker">Reference &middot; How the KV Cache Works</p><h2 class="cs-heading" id="cheat-sheet-h">Cheat sheet</h2></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 150" class="cs-whole" aria-hidden="true" focusable="false"><defs><filter id="cs-all-rough-ink" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="2" seed="17" result="fiber"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="fiber" scale="1.7" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter><pattern id="cs-all-pigment-grain" width="31" height="27" patternUnits="userSpaceOnUse"><path d="M3 6 l3 -1 M19 19 l4 -1" stroke="#f4f2ea" stroke-width="0.8" opacity="0.24"></path><path d="M12 15 l2 1 M27 4 l2 0" stroke="#111315" stroke-width="0.7" opacity="0.1"></path><circle cx="7" cy="22" r="0.7" fill="#c8321e" opacity="0.13"></circle><circle cx="25" cy="12" r="0.6" fill="#555b58" opacity="0.19"></circle></pattern><radialGradient id="cs-all-g-halo"><stop offset="0" stop-color="#ff7048" stop-opacity="0.55"></stop><stop offset="0.45" stop-color="#ff553d" stop-opacity="0.2"></stop><stop offset="1" stop-color="#ff553d" stop-opacity="0"></stop></radialGradient><radialGradient id="cs-all-g-led" cx="0.5" cy="0.62" r="0.62"><stop offset="0" stop-color="#fff6da"></stop><stop offset="0.28" stop-color="#ffcf94"></stop><stop offset="0.68" stop-color="#ff7048"></stop><stop offset="1" stop-color="#ff553d"></stop></radialGradient><radialGradient id="cs-all-g-lens" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#fdfdfd" stop-opacity="0.95"></stop><stop offset="0.7" stop-color="#d8dcd9" stop-opacity="0.8"></stop><stop offset="1" stop-color="#aeb3b0" stop-opacity="0.85"></stop></radialGradient><radialGradient id="cs-all-g-dark-card" cx="0.52" cy="0.46" r="0.75"><stop offset="0" stop-color="#271918"></stop><stop offset="0.66" stop-color="#111315"></stop></radialGradient><linearGradient id="cs-all-g-beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7048" stop-opacity="0.62"></stop><stop offset="0.6" stop-color="#ff553d" stop-opacity="0.2"></stop><stop offset="1" stop-color="#ff553d" stop-opacity="0"></stop></linearGradient></defs><g><defs><marker id="cs-all-map-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#555b58"></path></marker></defs><g transform="translate(14 56) scale(1)" opacity="1"><rect x="208" y="-10" width="324" height="62" rx="6" fill="none" stroke="#ff553d" stroke-width="1.4" stroke-dasharray="4 4"></rect><text x="212" y="-16" font-family="&#x27;IBM Plex Mono&#x27;, Menlo, Monaco, monospace" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#555b58">THE MODEL</text><g opacity="1" transform="translate(0 0)"><rect x="0" y="4" width="92" height="34" rx="4" fill="#ff553d" stroke="#ff553d" stroke-width="1.6"></rect><text x="46" y="26" font-family="&#x27;IBM Plex Mono&#x27;, Menlo, Monaco, monospace" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">TEXT</text></g><g opacity="1" transform="translate(0 0)"><path d="M94 21 H105" stroke="#555b58" stroke-width="1.6" marker-end="url(#cs-all-map-arrow)"></path><rect x="108" y="4" width="92" height="34" rx="4" fill="#ff553d" stroke="#ff553d" stroke-width="1.6"></rect><text x="154" y="26" font-family="&#x27;IBM Plex Mono&#x27;, Menlo, Monaco, monospace" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">TOKENS</text></g><g opacity="1" transform="translate(0 0)"><path d="M202 21 H213" stroke="#555b58" stroke-width="1.6" marker-end="url(#cs-all-map-arrow)"></path><rect x="216" y="4" width="92" height="34" rx="4" fill="#ff553d" stroke="#ff553d" stroke-width="1.6"></rect><text x="262" y="26" font-family="&#x27;IBM Plex Mono&#x27;, Menlo, Monaco, monospace" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">EMBED</text></g><g opacity="1" transform="translate(0 0)"><path d="M310 21 H321" stroke="#555b58" stroke-width="1.6" marker-end="url(#cs-all-map-arrow)"></path><rect x="324" y="4" width="92" height="34" rx="4" fill="#ff553d" stroke="#ff553d" stroke-width="1.6"></rect><text x="370" y="26" font-family="&#x27;IBM Plex Mono&#x27;, Menlo, Monaco, monospace" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">14 BLOCKS</text></g><g opacity="1" transform="translate(0 0)"><path d="M418 21 H429" stroke="#555b58" stroke-width="1.6" marker-end="url(#cs-all-map-arrow)"></path><rect x="432" y="4" width="92" height="34" rx="4" fill="#ff553d" stroke="#ff553d" stroke-width="1.6"></rect><text x="478" y="26" font-family="&#x27;IBM Plex Mono&#x27;, Menlo, Monaco, monospace" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">SCORES</text></g><g opacity="1" transform="translate(0 0)"><path d="M526 21 H537" stroke="#555b58" stroke-width="1.6" marker-end="url(#cs-all-map-arrow)"></path><rect x="540" y="4" width="92" height="34" rx="4" fill="#ff553d" stroke="#ff553d" stroke-width="1.6"></rect><text x="586" y="26" font-family="&#x27;IBM Plex Mono&#x27;, Menlo, Monaco, monospace" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">PICK</text></g><path opacity="1" d="M586 38 V60 H46 V42" fill="none" stroke="#ff553d" stroke-width="2.4" stroke-dasharray="5 4" marker-end="url(#cs-all-map-arrow)"></path><rect x="534" y="-44" width="104" height="26" rx="4" fill="#ff553d" stroke="#ff553d" stroke-width="1.4"></rect><text x="586" y="-26" font-family="&#x27;IBM Plex Mono&#x27;, Menlo, Monaco, monospace" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">SETTINGS</text><path d="M586 -18 V2" stroke="#555b58" stroke-width="1.4" stroke-dasharray="3 3"></path></g></g></svg></div><div class="cs-block"><p class="cs-label">Terms <span>&middot; 11 in this topic</span></p><dl class="cs-terms"><div class="cs-pair"><dt>token</dt><dd>A small piece of text, often a word or part of one, that the model reads and writes one at a time.</dd></div><div class="cs-pair"><dt>cache</dt><dd>Saved earlier work a model keeps between steps of one reply, so earlier tokens are not recomputed. It belongs to one conversation.</dd></div><div class="cs-pair"><dt>kv cache</dt><dd>The key-value cache kept by attention blocks for every token seen so far, growing by one token at every step.</dd></div><div class="cs-pair"><dt>loop</dt><dd>Call the model, pick one token, add it to the end of the input, and call again, until a stop token appears.</dd></div><div class="cs-pair"><dt>state</dt><dd>Data a running model carries from one call to the next, such as its saved conversation memory.</dd></div><div class="cs-pair"><dt>attention</dt><dd>A mixer that lets each token pull information from every earlier token, weighted by content.</dd></div><div class="cs-pair"><dt>conv</dt><dd>A mixer that blends each token with the two tokens just before it (short for convolution).</dd></div><div class="cs-pair"><dt>keys and values</dt><dd>The two summaries an attention block saves for every token so far, so each new token can look back at them.</dd></div><div class="cs-pair"><dt>conv state</dt><dd>The fixed three-position window a conv block keeps between calls, holding the numbers it blends next.</dd></div><div class="cs-pair"><dt>parameters</dt><dd>The model&#x27;s learned numbers, also called weights. Training sets them. Running the model only reads them.</dd></div><div class="cs-pair"><dt>activation</dt><dd>Temporary scratchpad numbers the model computes during one call, such as a block&#x27;s output. Made fresh each call, then dropped.</dd></div></dl></div></section></article><script type="application/json" id="glossary">{"token": "A small piece of text, often a word or part of one, that the model reads and writes one at a time.", "cache": "Saved earlier work a model keeps between steps of one reply, so earlier tokens are not recomputed. It belongs to one conversation.", "kv cache": "The key-value cache kept by attention blocks for every token seen so far, growing by one token at every step.", "loop": "Call the model, pick one token, add it to the end of the input, and call again, until a stop token appears.", "state": "Data a running model carries from one call to the next, such as its saved conversation memory.", "attention": "A mixer that lets each token pull information from every earlier token, weighted by content.", "conv": "A mixer that blends each token with the two tokens just before it (short for convolution).", "keys and values": "The two summaries an attention block saves for every token so far, so each new token can look back at them.", "conv state": "The fixed three-position window a conv block keeps between calls, holding the numbers it blends next.", "parameters": "The model's learned numbers, also called weights. Training sets them. Running the model only reads them.", "activation": "Temporary scratchpad numbers the model computes during one call, such as a block's output. Made fresh each call, then dropped."}</script><script type="application/json" id="chapter-profile">{}</script></div></div></div>
+<aside class="join" aria-label="Community"><p class="join-text"><strong>Questions about this topic?</strong> Join the Hackers in the Loop Discord to discuss it, ask questions, and learn alongside the rest of the community.</p><a class="join-btn" href="https://discord.gg/3Qs2uejUf9" rel="noopener">Join the Discord <span aria-hidden="true">&rarr;</span></a></aside>
+<section class="related-topics" aria-labelledby="related-h"><h2 class="related-h" id="related-h">Keep learning</h2><ul class="related-grid"><li class="related-card"><a href="../inside-an-ai-model/index.html"><span class="related-k">How AI Works &middot; 9 min · + In Code</span><span class="related-t">Inside an AI Model</span><span class="related-q">What is an AI model actually made of, where do its 230 million numbers live, and does chatting with it change them?</span></a></li><li class="related-card"><a href="../how-an-ai-writes-a-reply/index.html"><span class="related-k">How AI Works &middot; 9 min · + In Code</span><span class="related-t">How an AI Writes a Reply</span><span class="related-q">What actually happens between hitting Enter and seeing an AI&#x27;s reply, and why does it give a different answer the second time?</span></a></li><li class="related-card"><a href="../why-ai-replies-go-weird/index.html"><span class="related-k">How AI Works &middot; 8 min · + In Code</span><span class="related-t">Why AI Replies Go Weird</span><span class="related-q">If the model&#x27;s learned numbers didn&#x27;t change, why did the exact same prompt suddenly break or double in length?</span></a></li></ul></section>
+<p class="pager-back"><a href="../../index.html">&larr; All topics</a></p>
+</div>
+</main>
+<footer class="foot"><div class="foot-in"><p><a href="../../index.html">Hackers in the Loop · Learn</a> &middot; <a href="../../llms.txt">llms.txt</a></p>
+<p class="foot-fonts">Set in Source Serif 4, Inter Tight, Inter and IBM Plex Mono (<a href="../../assets/fonts/README.txt">SIL Open Font License</a>).</p></div></footer>
+<script>(function(){var b=document.querySelector('.v2-menu-toggle'),n=document.getElementById('v2-menu');if(!b||!n)return;b.addEventListener('click',function(){var o=n.classList.toggle('is-open');b.setAttribute('aria-expanded',o);b.firstChild.textContent=o?'Close menu':'Menu';b.lastChild.textContent=o?'×':'+';});})();</script>
+</body>
+</html>
