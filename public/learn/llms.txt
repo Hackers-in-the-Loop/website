@@ -7,9 +7,11 @@ Canonical Hub: https://hackersintheloop.org/learn/
 ## Collections
 
 - [How AI Works](https://hackersintheloop.org/learn/?collection=how-ai-works): Start here: how an AI turns a prompt into a reply, why replies go weird, how numbers capture meaning, what lives inside a model, how the KV cache works, and how precision trades size against accuracy. (7 topics)
-- [Model Internals](https://hackersintheloop.org/learn/?collection=model-internals): Inside the running model: tensors, learned weights, KV cache state, and the matrix multiplications repeated in every block. (3 topics)
+- [Model Internals](https://hackersintheloop.org/learn/?collection=model-internals): Inside the running model: tensors, learned weights, KV cache state, and the matrix multiplications repeated in every block. (4 topics)
 - [Math from Zero](https://hackersintheloop.org/learn/?collection=math-from-zero): Plain-language explanations of dot products, matrices, and model arithmetic built from scratch on real runs. (1 topic)
+- [Model Architectures](https://hackersintheloop.org/learn/?collection=architectures): Mechanism-level deep dives into attention, hybrid, recurrent, MoE, and diffusion designs. (1 topic)
 - [Compression & Quantization](https://hackersintheloop.org/learn/?collection=compression-and-quantization): Number formats, rounding tradeoffs, pruning, and making smaller models smarter. (2 topics)
+- [Inference & Systems](https://hackersintheloop.org/learn/?collection=inference-and-systems): Memory bandwidth, caching, runtimes, and serving models fast on laptops, servers, and edge hardware. (1 topic)
 
 ## Topics
 
@@ -48,3 +50,8 @@ Canonical Hub: https://hackersintheloop.org/learn/
   - YouTube video: https://www.youtube.com/watch?v=oVCFoFab_FM
   - In Code video: https://www.youtube.com/watch?v=i3Dg3yAOHzk
   - Key terms: floating point, bfloat16, float16, float32, significant digits, step, range, infinity
+- [Looped Models](https://hackersintheloop.org/learn/topics/looped-models/): How can an AI model think twice as deep without storing twice as many weights, what breaks when you loop the same layers over and over, and how do teams actually build, serve, and retrofit existing models into loops? A looped model brackets a shared middle core with a one-pass prelude and coda, reusing the same stored weights across multiple passes to deepen multi-step reasoning without growing the model file. Making loops work in practice requires decoupling physical weights from logical cache slots inside serving engines, capping training activation memory with checkpointing or truncated backpropagation paired with randomized depths, and retrofitting existing pretrained checkpoints through closed-start valves and tiny per-pass adapters.
+  - Study notes (Markdown): https://hackersintheloop.org/learn/topics/looped-models/notes.md
+  - YouTube video: https://www.youtube.com/watch?v=zmgOHKlOelI
+  - In Code video: https://www.youtube.com/watch?v=IioUTjl29Sw
+  - Key terms: looped model, physical layers, logical layers, prelude, core, coda, cross-pass gate, input injection
