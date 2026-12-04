@@ -3,6 +3,7 @@
 - **Canonical URL:** https://hackersintheloop.org/learn/topics/how-the-kv-cache-works/
 - **Collections:** How AI Works, Model Internals
 - **YouTube Playlist:** https://www.youtube.com/watch?v=O4H1uAj3kAM
+- **Source Code (GitHub):** https://github.com/iammrduncan/learning/tree/main/topics/how-the-kv-cache-works
 
 ## Core Question
 

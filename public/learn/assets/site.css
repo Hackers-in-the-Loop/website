@@ -512,6 +512,9 @@ figure.listing figcaption, figure.output figcaption {
 .listing-label::before { content: ''; display: inline-block; width: 0.42rem; height: 0.42rem; background: var(--signal); margin-right: 0.45rem; vertical-align: 0.05rem; }
 .output-label::before { content: ''; display: inline-block; width: 0.44rem; height: 0.44rem; border-radius: 50%; background: var(--signal); margin-right: 0.45rem; vertical-align: 0.04rem; }
 .listing-file { font: 600 0.8rem/1.3 var(--mono); text-transform: none; letter-spacing: 0.01em; color: var(--graphite); padding-bottom: 0.3rem; overflow-wrap: anywhere; }
+a.listing-file { color: var(--ink); text-decoration: underline; text-decoration-color: var(--signal); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a.listing-file:hover, a.listing-file:focus-visible { color: var(--signal); }
+.listing-gh { margin-left: 0.25rem; font-weight: 700; }
 .output-of { color: var(--graphite); padding-bottom: 0.35rem; }
 .copy {
   margin-left: auto; margin-bottom: 0.3rem; cursor: pointer; border: 1px solid var(--ink); background: var(--card); color: var(--ink); border-radius: 3px;

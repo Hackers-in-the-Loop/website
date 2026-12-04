@@ -3,6 +3,7 @@
 - **Canonical URL:** https://hackersintheloop.org/learn/topics/looped-models/
 - **Collections:** Model Architectures, Model Internals, Inference & Systems
 - **YouTube Playlist:** https://www.youtube.com/watch?v=zmgOHKlOelI
+- **Source Code (GitHub):** https://github.com/iammrduncan/learning/tree/main/topics/looped-models
 
 ## Core Question
 

@@ -3,6 +3,7 @@
 - **Canonical URL:** https://hackersintheloop.org/learn/topics/bfloat16-vs-float16/
 - **Collections:** How AI Works, Compression & Quantization
 - **YouTube Playlist:** https://www.youtube.com/watch?v=oVCFoFab_FM
+- **Source Code (GitHub):** https://github.com/iammrduncan/learning/tree/main/topics/bfloat16-vs-float16
 
 ## Core Question
 

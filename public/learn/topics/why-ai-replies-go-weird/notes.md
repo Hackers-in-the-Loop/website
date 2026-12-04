@@ -3,6 +3,7 @@
 - **Canonical URL:** https://hackersintheloop.org/learn/topics/why-ai-replies-go-weird/
 - **Collections:** How AI Works
 - **YouTube Playlist:** https://www.youtube.com/watch?v=bxzdxS4Gmgg
+- **Source Code (GitHub):** https://github.com/iammrduncan/learning/tree/main/topics/why-ai-replies-go-weird
 
 ## Core Question
 

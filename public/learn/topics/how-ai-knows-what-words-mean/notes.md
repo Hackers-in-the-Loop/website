@@ -3,6 +3,7 @@
 - **Canonical URL:** https://hackersintheloop.org/learn/topics/how-ai-knows-what-words-mean/
 - **Collections:** How AI Works, Math from Zero, Model Internals
 - **YouTube Playlist:** https://www.youtube.com/watch?v=6vwvsVmgwtc
+- **Source Code (GitHub):** https://github.com/iammrduncan/learning/tree/main/topics/how-ai-knows-what-words-mean
 
 ## Core Question
 

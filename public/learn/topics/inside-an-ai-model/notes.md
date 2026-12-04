@@ -3,6 +3,7 @@
 - **Canonical URL:** https://hackersintheloop.org/learn/topics/inside-an-ai-model/
 - **Collections:** How AI Works, Model Internals
 - **YouTube Playlist:** https://www.youtube.com/watch?v=fZnxfQnZ7Fg
+- **Source Code (GitHub):** https://github.com/iammrduncan/learning/tree/main/topics/inside-an-ai-model
 
 ## Core Question
 

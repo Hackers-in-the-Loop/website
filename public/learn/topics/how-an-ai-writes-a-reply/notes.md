@@ -3,6 +3,7 @@
 - **Canonical URL:** https://hackersintheloop.org/learn/topics/how-an-ai-writes-a-reply/
 - **Collections:** How AI Works
 - **YouTube Playlist:** https://www.youtube.com/watch?v=plLLBq09NQY
+- **Source Code (GitHub):** https://github.com/iammrduncan/learning/tree/main/topics/how-an-ai-writes-a-reply
 
 ## Core Question
 

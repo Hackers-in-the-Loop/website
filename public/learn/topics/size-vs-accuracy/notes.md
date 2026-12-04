@@ -3,6 +3,7 @@
 - **Canonical URL:** https://hackersintheloop.org/learn/topics/size-vs-accuracy/
 - **Collections:** How AI Works, Compression & Quantization
 - **YouTube Playlist:** https://www.youtube.com/watch?v=pC35mk8Wuqo
+- **Source Code (GitHub):** https://github.com/iammrduncan/learning/tree/main/topics/size-vs-accuracy
 
 ## Core Question
 
