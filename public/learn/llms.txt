@@ -6,10 +6,11 @@ Canonical Hub: https://hackersintheloop.org/learn/
 
 ## Collections
 
-- [How AI Works](https://hackersintheloop.org/learn/?collection=how-ai-works): Start here: how an AI turns a prompt into a reply, why replies go weird, how numbers capture meaning, what lives inside a model, how the KV cache works, and how precision trades size against accuracy. (7 topics)
+- [How AI Works](https://hackersintheloop.org/learn/?collection=how-ai-works): Start here: how an AI turns a prompt into a reply, why replies go weird, how numbers capture meaning, what lives inside a model, how the KV cache works, and how precision trades size against accuracy. (8 topics)
 - [Model Internals](https://hackersintheloop.org/learn/?collection=model-internals): Inside the running model: tensors, learned weights, KV cache state, and the matrix multiplications repeated in every block. (4 topics)
 - [Math from Zero](https://hackersintheloop.org/learn/?collection=math-from-zero): Plain-language explanations of dot products, matrices, and model arithmetic built from scratch on real runs. (1 topic)
 - [Model Architectures](https://hackersintheloop.org/learn/?collection=architectures): Mechanism-level deep dives into attention, hybrid, recurrent, MoE, and diffusion designs. (1 topic)
+- [Training & Data](https://hackersintheloop.org/learn/?collection=training-and-data): How weights are learned, fine-tuned, distilled, calibrated, and evaluated. (1 topic)
 - [Compression & Quantization](https://hackersintheloop.org/learn/?collection=compression-and-quantization): Number formats, rounding tradeoffs, pruning, and making smaller models smarter. (2 topics)
 - [Inference & Systems](https://hackersintheloop.org/learn/?collection=inference-and-systems): Memory bandwidth, caching, runtimes, and serving models fast on laptops, servers, and edge hardware. (1 topic)
 
@@ -63,3 +64,8 @@ Canonical Hub: https://hackersintheloop.org/learn/
   - YouTube video: https://www.youtube.com/watch?v=zmgOHKlOelI
   - In Code video: https://www.youtube.com/watch?v=IioUTjl29Sw
   - Key terms: looped model, physical layers, logical layers, prelude, core, coda, cross-pass gate, input injection
+- [Jupyter](https://hackersintheloop.org/learn/topics/jupyter/): How do you install JupyterLab cleanly, drive its cells, modes, Markdown, and shortcuts fluently, build and chart a real experiment-log analyzer end to end, and keep your notebooks reproducible, clean in Git, and ready for remote GPUs and PyTorch? JupyterLab turns Python into an interactive lab notebook where live code cells, formatted Markdown notes, and inline charts share one browser page. Starting cleanly takes four calm habits: build inside an isolated virtual environment registered with ipykernel, start from a blank notebook to master cells, shared memory, Markdown, green Edit Mode versus blue Command Mode, daily shortcuts, Tab autocomplete, and ? inline help, build multi-cell projects like our 5-cell Training Run Analyzer step by step using readable Python loops verified with Restart Kernel and Run All Cells, and share clean team workflows using nbstripout, jupytext, %autoreload 2 helper .py modules, %pip, encrypted remote GPU SSH tunnels, or reactive marimo notebooks before graduating to tested Python scripts and Beginner PyTorch.
+  - Study notes (Markdown): https://hackersintheloop.org/learn/topics/jupyter/notes.md
+  - Source code (GitHub): https://github.com/iammrduncan/learning/tree/main/topics/jupyter
+  - YouTube video: https://www.youtube.com/watch?v=j65noN55Gok
+  - Key terms: cell, notebook file, jupyterlab, virtual environment, kernel, kernelspec, line magic, markdown cell
